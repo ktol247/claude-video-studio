@@ -59,20 +59,37 @@ Lần đầu Claude mở trình duyệt để bạn **đăng nhập tài khoản
 Việc của bạn: bấm **Yes / Allow** khi Claude xin phép chạy lệnh (chọn "cho phép luôn" để khỏi hỏi lại), và nhập mật khẩu máy nếu
 macOS hỏi.
 
-Xong là kênh tự chạy: video được duyệt sẽ tự đăng theo giờ bạn chọn. 🎉
+---
 
-> Nếu Google báo *"Google chưa xác minh ứng dụng này"*, bấm **Tiếp tục**: đây là app của chính bạn, chạy trên máy bạn.
+## Bước 3: Kết nối YouTube (5 phút, làm một lần)
+
+Cần làm bước này thì app mới tự đăng video lên kênh. Claude sẽ dẫn bạn làm ngay sau bước 2. Muốn tự làm, hoặc làm lại, thì
+đăng nhập bằng **tài khoản Google sở hữu kênh** rồi bấm lần lượt từng link:
+
+1. [Tạo project](https://console.cloud.google.com/projectcreate): đặt tên `claude-video-studio` → bấm **Create**.
+2. [Bật YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com): bấm **Enable**.
+3. [Tạo màn hình đồng ý](https://console.cloud.google.com/auth/overview/create): điền tên app, chọn email của bạn, chọn **External**
+   → bấm **Create**.
+4. [Thêm bạn làm người thử](https://console.cloud.google.com/auth/audience): mục **Test users** → **Add users** → nhập email
+   Google của bạn → **Save**.
+5. [Tạo OAuth client](https://console.cloud.google.com/auth/clients/create): Application type chọn **Desktop app** → **Create**
+   → bấm **Download JSON**.
+6. Mở app → **Cài đặt** → khung **Kết nối YouTube** → **chọn file JSON vừa tải** (thường nằm trong Downloads). App tự mở trang
+   đăng nhập Google: chọn tài khoản có kênh, bấm **Tiếp tục** và cho phép mọi quyền.
+
+Xong, khung Kết nối YouTube hiện **"Đã kết nối: tên kênh của bạn"**.
+
+> Google báo *"Google chưa xác minh ứng dụng này"*: bấm **Tiếp tục**. Đây là app của chính bạn, chạy trên máy bạn.
 >
 > Video tải lên qua API sẽ để **riêng tư** cho đến khi Google duyệt project của bạn. Gửi
-> [đơn duyệt API YouTube](https://support.google.com/youtube/contact/yt_api_form) một lần để đăng công khai (Claude giúp bạn điền).
+> [đơn duyệt API YouTube](https://support.google.com/youtube/contact/yt_api_form) một lần để đăng công khai (nhờ Claude soạn sẵn câu trả lời).
 
 ---
 
 ## Làm video
 
-> **Trước khi đăng video cần kết nối YouTube.** Claude đã dẫn bạn làm ở bước 2. Lúc đó bỏ qua hoặc chưa xong thì gõ `claude`
-> trong thư mục app rồi nói *"kết nối YouTube"*: Claude mở từng trang Google và chỉ bạn bấm gì (khoảng 5 phút, làm một lần).
-> Chưa kết nối thì vẫn làm được video, nhưng phải tự tải lên YouTube.
+> **Trước khi đăng video cần kết nối YouTube** ([Bước 3](#bước-3-kết-nối-youtube-5-phút-làm-một-lần)). Chưa kết nối thì vẫn
+> làm được video, nhưng phải tự tải lên YouTube.
 
 ### Cách 1: chat với Claude (dễ nhất)
 
