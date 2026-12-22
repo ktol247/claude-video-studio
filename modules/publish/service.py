@@ -239,6 +239,8 @@ def next_slot(exclude_post: int | None = None, after: datetime | None = None) ->
 FILTERS = [("", "Tất cả"), ("chua_dang", "Chưa đăng"), ("dang_tai", "Đang tải lên"),
            ("da_hen_gio", "Đã hẹn giờ"), ("tam_hoan", "Tạm hoãn"), ("da_dang", "Đã đăng"),
            ("da_xoa", "Đã xóa khỏi kênh"), ("loi", "Lỗi")]
+SORTS = [("", "Theo tập"), ("tt", "Theo trạng thái"), ("ngay", "Ngày lên sóng mới nhất")]
+STATUS_ORDER = ("da_dang", "da_hen_gio", "tam_hoan", "dang_tai", "chua_dang", "loi", "da_xoa")   # sắp "theo trạng thái"
 SHOWN = ("dang_tai", "da_hen_gio", "tam_hoan", "da_dang", "da_xoa", "loi")   # trạng thái hiện thẳng; còn lại = chưa đăng
 
 
@@ -247,10 +249,11 @@ def _posts_of(episode_id: int) -> list[Post]:
         return list(s.exec(select(Post).where(Post.episode_id == episode_id).order_by(Post.id.desc())))
 
 
-def library(flt: str = "", pl: str = "", group: bool = False) -> tuple[list[dict], dict, list]:
+def library(flt: str = "", pl: str = "", group: bool = False, order: str = "") -> tuple[list[dict], dict, list]:
     """Một dòng cho MỖI video đã lên kênh (một tập có thể có nhiều bản), cộng một dòng bài nháp nếu tập chưa có
     bản nào còn trên kênh (có video trên kênh = đã đăng). pl: lọc theo playlist ('-' = chưa vào playlist).
-    group: xếp các dòng theo playlist. Trả về (dòng, số đếm theo bộ lọc, [(mã playlist, tên, số dòng)])."""
+    group: xếp các dòng theo playlist. order: "" theo tập, "tt" theo trạng thái (STATUS_ORDER), "ngay" lên sóng mới
+    nhất trước (áp dụng trong từng playlist khi gom). Trả về (dòng, số đếm theo bộ lọc, [(mã playlist, tên, số dòng)])."""
     _sync_scheduled()
     with session() as s:
         eps = list(s.exec(select(Episode).where(Episode.id.in_(select(Asset.episode_id).where(Asset.kind == "video")))
@@ -291,12 +294,19 @@ def library(flt: str = "", pl: str = "", group: bool = False) -> tuple[list[dict
                 "job": jobs.latest_for(ep.id) if key == "dang_tai" else None,
                 "drafting": (j := jobs.latest_for(ep.id)) is not None and j.kind == "post_draft" and j.status in ("queued", "running"),
             })
-    order = [plid for plid, _ in names.items()]
-    if group:   # theo playlist (thứ tự trên kênh, chưa vào playlist xếp cuối), trong playlist theo số tập
-        rank = {plid: i for i, plid in enumerate(order)}
-        rows.sort(key=lambda r: (rank.get(r["post"].playlist_id, len(order) if r["post"].playlist_id else len(order) + 1),
-                                 r["ep"].id))
-    lists = [(plid, names[plid], per_list.get(plid, 0)) for plid in order]
+    if order == "tt":
+        rows.sort(key=lambda r: (STATUS_ORDER.index(r["key"]) if r["key"] in STATUS_ORDER else len(STATUS_ORDER),
+                                 (r["post"].publish_at.timestamp() if r["key"] == "da_hen_gio" and r["post"].publish_at else 0),
+                                 -r["ep"].id))
+    elif order == "ngay":
+        rows.sort(key=lambda r: (r["post"].publish_at is None, -(r["post"].publish_at.timestamp() if r["post"].publish_at else 0),
+                                 -r["ep"].id))
+    plids = [plid for plid, _ in names.items()]
+    if group:   # theo playlist (thứ tự trên kênh, chưa vào playlist xếp cuối), trong playlist theo số tập / cách sắp đã chọn
+        rank = {plid: i for i, plid in enumerate(plids)}
+        rows.sort(key=lambda r: (rank.get(r["post"].playlist_id, len(plids) if r["post"].playlist_id else len(plids) + 1),
+                                 0 if order else r["ep"].id))
+    lists = [(plid, names[plid], per_list.get(plid, 0)) for plid in plids]
     lists += [(plid, "Playlist không còn trên kênh" if names else plid, n)       # đã xóa, hoặc chưa đọc được tên
               for plid, n in per_list.items() if plid and plid not in names]
     lists.append(("-", "Chưa vào playlist", per_list.get("", 0)))

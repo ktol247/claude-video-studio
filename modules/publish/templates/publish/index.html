@@ -3,7 +3,7 @@
 {% block wrap %}container-fluid wide{% endblock %}
 {% block content %}
 {% set LABEL = {'chua_dang': 'Chưa đăng', 'dang_tai': 'Đang tải lên', 'da_hen_gio': 'Đã hẹn giờ', 'tam_hoan': 'Tạm hoãn', 'da_dang': 'Đã đăng', 'da_xoa': 'Đã xóa khỏi kênh', 'loi': 'Đăng lỗi'} %}
-{% macro url(f_=flt, pl_=pl, g_=g, s_=s) %}/posts{% set q = [] %}{% for k, v in [('f', f_), ('pl', pl_), ('g', g_), ('s', s_)] %}{% if v %}{% set _ = q.append(k ~ '=' ~ (v|urlencode)) %}{% endif %}{% endfor %}{% if q %}?{{ q|join('&') }}{% endif %}{% endmacro %}
+{% macro url(f_=flt, pl_=pl, g_=g, s_=s, o_=o) %}/posts{% set q = [] %}{% for k, v in [('f', f_), ('pl', pl_), ('g', g_), ('s', s_), ('o', o_)] %}{% if v %}{% set _ = q.append(k ~ '=' ~ (v|urlencode)) %}{% endif %}{% endfor %}{% if q %}?{{ q|join('&') }}{% endif %}{% endmacro %}
 {% macro postpone_form(action) %}
     <form method="post" action="{{ action }}" class="row postpone">
       <input type="hidden" name="f" value="{{ f }}">
@@ -69,11 +69,15 @@
 <div class="lib">
 <aside class="post-tools">
 <form method="get" action="/posts" class="post-search">
-  {% if flt %}<input type="hidden" name="f" value="{{ flt }}">{% endif %}{% if pl %}<input type="hidden" name="pl" value="{{ pl }}">{% endif %}{% if g %}<input type="hidden" name="g" value="{{ g }}">{% endif %}
+  {% if flt %}<input type="hidden" name="f" value="{{ flt }}">{% endif %}{% if pl %}<input type="hidden" name="pl" value="{{ pl }}">{% endif %}{% if g %}<input type="hidden" name="g" value="{{ g }}">{% endif %}{% if o %}<input type="hidden" name="o" value="{{ o }}">{% endif %}
   <input type="search" name="s" value="{{ s }}" placeholder="Tìm tiêu đề, #mã tập…" title="Gõ không dấu cũng được" aria-label="Tìm bài đăng">
   <button type="submit">Tìm</button>
   {% if s %}<a href="{{ url(s_='') }}" class="muted small">✕ Bỏ tìm · {{ rows|length }} kết quả</a>{% endif %}
 </form>
+<div class="tool-row"><span class="tool-label">Sắp xếp</span>
+<nav class="filters chips">
+  {% for key, name in sorts %}<a href="{{ url(o_=key) }}" {% if o == key %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
+</nav></div>
 <div class="tool-row"><span class="tool-label">Trạng thái</span>
 <nav class="filters chips">
   {% for key, name in filters %}
