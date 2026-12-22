@@ -14,7 +14,7 @@ script:
   template: deep              # file trong modules/script/templates/: deep = kể liền mạch, chuyên sâu ~2 phút; explainer5 = Shorts ngắn
   model: opus                 # model cho viết kịch bản (claude -p --model)
   small_model: sonnet         # model cho việc nhỏ: tiêu đề, mô tả, thẻ
-  seconds: 120                # độ dài mục tiêu (Shorts nhận tới 3 phút)
+  seconds: 100                # độ dài mục tiêu; Claude thường viết dài hơn ~1/3, 100 → video ~2 phút (Shorts tối đa 3 phút)
   words_per_second: 3.8
   groups: {}                 # nhóm ý tưởng làm theo khuôn riêng, vd. "Chuỗi dài": {template: deep, seconds: 150}
   ideas: {}                  # một ý tưởng (theo số id) làm khuôn riêng, vd. 12: {template: deep, seconds: 170}
