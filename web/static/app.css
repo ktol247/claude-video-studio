@@ -275,3 +275,27 @@ details[open] .tog .when-open { display: inline; }
 .rr-voice input { margin: 0; }
 .rr-form button { width: auto; min-width: 11rem; }
 .rr-approve { margin: 1rem 0 0; } .rr-approve button { width: 100%; margin: 0; }
+
+/* Đăng bài: ô tìm kiếm */
+.post-search { display: flex; gap: .6rem; align-items: center; margin: .4rem 0 .6rem; }
+.post-search input[type="search"] { flex: 1; margin: 0; }
+.post-search button { width: auto; margin: 0; padding-inline: 1.4rem; }
+.post-search a { white-space: nowrap; }
+
+/* Đăng bài: tách rõ "Việc cần làm" và khung lọc thư viện */
+.sec-head { margin: 1.4rem 0 .5rem; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--pico-muted-color); }
+.post-tools { padding: 1rem 1.1rem; margin-bottom: 1.4rem; border: 1px solid var(--pico-muted-border-color); border-radius: .75rem;
+  background: var(--pico-card-background-color); display: grid; gap: .8rem; }
+.post-tools .post-search { margin: 0; }
+.tool-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; gap: .75rem; }
+.tool-label { font-size: .85rem; color: var(--pico-muted-color); }
+.filters.chips { gap: .45rem; margin: 0; align-items: center; }
+.filters.chips a { padding: .22rem .75rem; border: 1px solid var(--pico-muted-border-color); border-radius: 999px; font-size: .88rem;
+  text-decoration: none; color: var(--pico-color); }
+.filters.chips a:hover { border-color: var(--pico-primary); }
+.filters.chips a[aria-current] { background: var(--pico-primary); border-color: var(--pico-primary); color: #fff; text-decoration: none; }
+.filters.chips a[aria-current] small { color: #e6f2ff; }
+.chip-sep { width: 1px; height: 1.4rem; background: var(--pico-muted-border-color); margin: 0 .3rem; }
+.tool-more { display: flex; flex-wrap: wrap; gap: .6rem; padding-top: .8rem; border-top: 1px dashed var(--pico-muted-border-color); }
+.tool-more details { margin: 0; flex: 1 1 18rem; }
+@media (max-width: 700px) { .tool-row { grid-template-columns: minmax(0, 1fr); gap: .3rem; } }

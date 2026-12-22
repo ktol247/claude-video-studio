@@ -2,7 +2,7 @@
 {% block title %}Đăng bài · Xưởng video{% endblock %}
 {% block content %}
 {% set LABEL = {'chua_dang': 'Chưa đăng', 'dang_tai': 'Đang tải lên', 'da_hen_gio': 'Đã hẹn giờ', 'tam_hoan': 'Tạm hoãn', 'da_dang': 'Đã đăng', 'da_xoa': 'Đã xóa khỏi kênh', 'loi': 'Đăng lỗi'} %}
-{% macro url(f_=flt, pl_=pl, g_=g) %}/posts{% set q = [] %}{% for k, v in [('f', f_), ('pl', pl_), ('g', g_)] %}{% if v %}{% set _ = q.append(k ~ '=' ~ (v|urlencode)) %}{% endif %}{% endfor %}{% if q %}?{{ q|join('&') }}{% endif %}{% endmacro %}
+{% macro url(f_=flt, pl_=pl, g_=g, s_=s) %}/posts{% set q = [] %}{% for k, v in [('f', f_), ('pl', pl_), ('g', g_), ('s', s_)] %}{% if v %}{% set _ = q.append(k ~ '=' ~ (v|urlencode)) %}{% endif %}{% endfor %}{% if q %}?{{ q|join('&') }}{% endif %}{% endmacro %}
 {% macro postpone_form(action) %}
     <form method="post" action="{{ action }}" class="row postpone">
       <input type="hidden" name="f" value="{{ f }}">
@@ -25,6 +25,7 @@
 {% if msg %}<p class="flash">{{ msg }}</p>{% endif %}
 {% if not yt_ok %}<p class="error">YouTube chưa sẵn sàng: {{ yt_why }}. <a href="/settings#youtube">Mở Cài đặt</a> · Vẫn xuất được gói đăng tay trong mục “Sửa”.</p>{% endif %}
 
+{% if related or upcoming %}<h4 class="sec-head">Việc cần làm</h4>{% endif %}
 {% if related %}
 <details class="fold">
   <summary><b>↪ Cần đặt Related video ({{ related|length }})</b>
@@ -63,20 +64,30 @@
 </details>
 {% endif %}
 
-<nav class="filters">
+<h4 class="sec-head">Thư viện video</h4>
+<section class="post-tools">
+<form method="get" action="/posts" class="post-search">
+  {% if flt %}<input type="hidden" name="f" value="{{ flt }}">{% endif %}{% if pl %}<input type="hidden" name="pl" value="{{ pl }}">{% endif %}{% if g %}<input type="hidden" name="g" value="{{ g }}">{% endif %}
+  <input type="search" name="s" value="{{ s }}" placeholder="Tìm theo tiêu đề, mã tập (#77) hoặc mã video… gõ không dấu cũng được" aria-label="Tìm bài đăng">
+  <button type="submit">Tìm</button>
+  {% if s %}<a href="{{ url(s_='') }}" class="muted small">✕ Bỏ tìm · {{ rows|length }} kết quả</a>{% endif %}
+</form>
+<div class="tool-row"><span class="tool-label">Trạng thái</span>
+<nav class="filters chips">
   {% for key, name in filters %}
   <a href="{{ url(f_=key) }}" {% if flt == key %}aria-current="page"{% endif %}>{{ name }} <small class="muted">{{ counts[key] }}</small></a>
   {% endfor %}
-</nav>
-<nav class="filters small">
-  <span class="muted">Playlist:</span>
+</nav></div>
+<div class="tool-row"><span class="tool-label">Playlist</span>
+<nav class="filters chips">
   <a href="{{ url(pl_='') }}" {% if not pl %}aria-current="page"{% endif %}>Tất cả</a>
   {% for plid, name, n in lists %}{% if n or plid == pl %}
   <a href="{{ url(pl_=plid) }}" {% if pl == plid %}aria-current="page"{% endif %}>{{ name }} <small class="muted">{{ n }}</small></a>
   {% endif %}{% endfor %}
-  ·
+  <span class="chip-sep"></span>
   {% if g != '0' %}<a href="{{ url(g_='0') }}" aria-current="page">✓ Gom theo playlist → tập</a>{% else %}<a href="{{ url(g_='') }}">Gom theo playlist → tập</a>{% endif %}
-</nav>
+</nav></div>
+<div class="tool-more">
 {% if yt_ok %}
 <details class="vedit">
   <summary>Tạo playlist mới…</summary>
@@ -105,6 +116,8 @@
   </form>
 </details>
 {% endif %}
+</div>
+</section>
 
 <div class="vlist">
 {% set ns = namespace(last=None) %}
