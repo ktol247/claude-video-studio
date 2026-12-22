@@ -65,10 +65,11 @@
 {% endif %}
 
 <h4 class="sec-head">Thư viện video</h4>
-<section class="post-tools">
+<div class="lib">
+<aside class="post-tools">
 <form method="get" action="/posts" class="post-search">
   {% if flt %}<input type="hidden" name="f" value="{{ flt }}">{% endif %}{% if pl %}<input type="hidden" name="pl" value="{{ pl }}">{% endif %}{% if g %}<input type="hidden" name="g" value="{{ g }}">{% endif %}
-  <input type="search" name="s" value="{{ s }}" placeholder="Tìm theo tiêu đề, mã tập (#77) hoặc mã video… gõ không dấu cũng được" aria-label="Tìm bài đăng">
+  <input type="search" name="s" value="{{ s }}" placeholder="Tìm tiêu đề, #mã tập…" title="Gõ không dấu cũng được" aria-label="Tìm bài đăng">
   <button type="submit">Tìm</button>
   {% if s %}<a href="{{ url(s_='') }}" class="muted small">✕ Bỏ tìm · {{ rows|length }} kết quả</a>{% endif %}
 </form>
@@ -87,37 +88,7 @@
   <span class="chip-sep"></span>
   {% if g != '0' %}<a href="{{ url(g_='0') }}" aria-current="page">✓ Gom theo playlist → tập</a>{% else %}<a href="{{ url(g_='') }}">Gom theo playlist → tập</a>{% endif %}
 </nav></div>
-<div class="tool-more">
-{% if yt_ok %}
-<details class="vedit">
-  <summary>Tạo playlist mới…</summary>
-  <form method="post" action="/posts/new-playlist">
-    <input type="hidden" name="f" value="{{ f }}">
-    <div class="row">
-      <input type="text" name="title" class="grow" placeholder="Tên playlist" maxlength="150" required aria-label="Tên playlist">
-      <select name="group" aria-label="Gắn với nhóm ý tưởng" class="grow">
-        <option value="">— Không gắn nhóm ý tưởng —</option>
-        {% for gr in groups %}<option>{{ gr }}</option>{% endfor %}
-      </select>
-    </div>
-    <textarea name="description" rows="2" placeholder="Mô tả playlist (không bắt buộc)" aria-label="Mô tả"></textarea>
-    <button type="submit" class="outline">Tạo playlist trên kênh</button>
-  </form>
-</details>
-{% endif %}
-{% if yt_ok and playlists and groups %}
-<details class="vedit">
-  <summary>Đưa cả nhóm ý tưởng vào một playlist…</summary>
-  <form method="post" action="/posts/group-playlist" class="row">
-    <input type="hidden" name="f" value="{{ f }}">
-    <select name="group" aria-label="Nhóm ý tưởng" class="grow">{% for gr in groups %}<option>{{ gr }}</option>{% endfor %}</select>
-    <select name="playlist_id" aria-label="Playlist" class="grow">{% for plid, name in playlists %}<option value="{{ plid }}">{{ name }}</option>{% endfor %}</select>
-    <button type="submit" class="outline" onclick="return confirm('Thêm mọi video đã lên kênh của nhóm này vào playlist? Bài sau của nhóm cũng tự vào playlist này.')">Gom vào playlist</button>
-  </form>
-</details>
-{% endif %}
-</div>
-</section>
+</aside>
 
 <div class="vlist">
 {% set ns = namespace(last=None) %}
@@ -277,5 +248,6 @@
 {% else %}
 <p class="muted">{% if flt or pl %}Không có video nào ở mục này.{% else %}Chưa có video nào. Video hiện ở đây ngay khi dựng xong.{% endif %}</p>
 {% endfor %}
+</div>
 </div>
 {% endblock %}

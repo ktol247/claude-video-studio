@@ -284,18 +284,21 @@ details[open] .tog .when-open { display: inline; }
 
 /* Đăng bài: tách rõ "Việc cần làm" và khung lọc thư viện */
 .sec-head { margin: 1.4rem 0 .5rem; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--pico-muted-color); }
-.post-tools { padding: 1rem 1.1rem; margin-bottom: 1.4rem; border: 1px solid var(--pico-muted-border-color); border-radius: .75rem;
-  background: var(--pico-card-background-color); display: grid; gap: .8rem; }
-.post-tools .post-search { margin: 0; }
-.tool-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; gap: .75rem; }
-.tool-label { font-size: .85rem; color: var(--pico-muted-color); }
+.lib { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+.post-tools { padding: 1rem 1.1rem; border: 1px solid var(--pico-muted-border-color); border-radius: .75rem;
+  background: var(--pico-card-background-color); display: grid; gap: 1.1rem; position: sticky; top: 1rem;
+  max-height: calc(100vh - 2rem); overflow-y: auto; }
+.post-tools .post-search { margin: 0; flex-wrap: wrap; }
+.post-tools .post-search input[type="search"] { flex: 1 1 8rem; min-width: 0; }
+.post-tools .post-search button { padding-inline: 1rem; }
+.lib .vlist { margin-top: 0; }
+.tool-row { display: grid; gap: .45rem; }
+.tool-label { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pico-muted-color); }
 .filters.chips { gap: .45rem; margin: 0; align-items: center; }
 .filters.chips a { padding: .22rem .75rem; border: 1px solid var(--pico-muted-border-color); border-radius: 999px; font-size: .88rem;
   text-decoration: none; color: var(--pico-color); }
 .filters.chips a:hover { border-color: var(--pico-primary); }
 .filters.chips a[aria-current] { background: var(--pico-primary); border-color: var(--pico-primary); color: #fff; text-decoration: none; }
 .filters.chips a[aria-current] small { color: #e6f2ff; }
-.chip-sep { width: 1px; height: 1.4rem; background: var(--pico-muted-border-color); margin: 0 .3rem; }
-.tool-more { display: flex; flex-wrap: wrap; gap: .6rem; padding-top: .8rem; border-top: 1px dashed var(--pico-muted-border-color); }
-.tool-more details { margin: 0; flex: 1 1 18rem; }
-@media (max-width: 700px) { .tool-row { grid-template-columns: minmax(0, 1fr); gap: .3rem; } }
+.chip-sep { flex-basis: 100%; height: 1px; background: var(--pico-muted-border-color); margin: .2rem 0; }
+@media (max-width: 900px) { .lib { grid-template-columns: minmax(0, 1fr); } .post-tools { position: static; max-height: none; } }
