@@ -1,0 +1,15 @@
+{% set busy = job and job.status in ('queued', 'running') %}
+<div id="status" {% if busy %}hx-get="/episodes/{{ ep.id }}/status" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  <span class="badge b-{{ ep.status }}">{{ EP_STATUS[ep.status] }}</span>
+  {% if busy %}
+    <progress value="{{ job.progress }}" max="100"></progress>
+    <span class="muted">{{ job.message }}</span>
+    <script>window.__wasBusy = true;</script>
+  {% else %}
+    <script>if (window.__wasBusy) { window.__wasBusy = false; window.reloadView ? reloadView() : location.reload(); }</script>
+  {% endif %}
+  {% if ep.status == 'loi' %}
+    <div class="error">{{ ep.error }}</div>
+    <form method="post" action="/episodes/{{ ep.id }}/retry" class="row"><button type="submit">Chạy lại bước bị lỗi</button></form>
+  {% endif %}
+</div>

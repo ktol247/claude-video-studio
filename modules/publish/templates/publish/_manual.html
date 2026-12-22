@@ -1,0 +1,37 @@
+{# Dữ liệu đăng tay: mỗi ô một nút Sao chép. Cần biến `pk` (service.manual_pack) và `open_` (mở sẵn hay không). #}
+<details class="manual" {% if open_ %}open{% endif %}>
+  <summary>📋 Đăng tay: sao chép tiêu đề, mô tả, thẻ…</summary>
+  <div class="mfield">
+    <div class="mhead"><b>Tiêu đề</b> <small class="muted">{{ pk.title|length }}/100</small>
+      <button type="button" class="copy" data-copy="#m{{ pk.key }}-title">Sao chép</button></div>
+    <div class="mtext" id="m{{ pk.key }}-title">{{ pk.title }}</div>
+    {% if pk.title_options|length > 1 %}<small class="muted">Phương án khác: {{ pk.title_options[1:]|join(' · ') }}</small>{% endif %}
+  </div>
+  <div class="mfield">
+    <div class="mhead"><b>Mô tả</b> <button type="button" class="copy" data-copy="#m{{ pk.key }}-desc">Sao chép</button></div>
+    <div class="mtext" id="m{{ pk.key }}-desc">{{ pk.description }}</div>
+  </div>
+  <div class="mfield">
+    <div class="mhead"><b>Thẻ</b> <small class="muted">dán vào ô “Thẻ” trong YouTube Studio</small>
+      <button type="button" class="copy" data-copy="#m{{ pk.key }}-tags">Sao chép</button></div>
+    <div class="mtext" id="m{{ pk.key }}-tags">{{ pk.tags }}</div>
+  </div>
+  {% if pk.comment %}
+  <div class="mfield">
+    <div class="mhead"><b>Câu hỏi mời bình luận</b> <small class="muted">đăng rồi ghim</small>
+      <button type="button" class="copy" data-copy="#m{{ pk.key }}-cmt">Sao chép</button></div>
+    <div class="mtext" id="m{{ pk.key }}-cmt">{{ pk.comment }}</div>
+  </div>
+  {% endif %}
+  <div class="row small mfiles">
+    {% if pk.when %}<span>Giờ đăng gợi ý: <b>{{ pk.when.strftime('%H:%M %d/%m/%Y') }}</b></span>{% endif %}
+    <span>Chế độ: <b>{{ {'public': 'Công khai', 'unlisted': 'Không công khai', 'private': 'Riêng tư'}.get(pk.privacy, pk.privacy) }}</b></span>
+    {% if pk.playlist %}<span>Playlist: <b>{{ pk.playlist }}</b></span>{% endif %}
+  </div>
+  <div class="row small mfiles">
+    {% if pk.video %}<a href="/files/{{ pk.video.path }}" download>⬇ Video (.mp4)</a>{% endif %}
+    {% if pk.thumb %}<a href="/files/{{ pk.thumb.path }}" download>⬇ Ảnh bìa</a>{% endif %}
+    {% if pk.srt %}<a href="/files/{{ pk.srt.path }}" download>⬇ Phụ đề (.srt)</a>{% endif %}
+    <span class="muted">Mục “Dành cho trẻ em”: chọn Không.</span>
+  </div>
+</details>

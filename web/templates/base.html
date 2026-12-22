@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Xưởng video{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css">
+  <link rel="stylesheet" href="/static/app.css?v={{ asset_v('app.css') }}">
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+</head>
+<body>
+  <header class="top">
+    <nav class="{% block wrap %}container{% endblock %}">
+      <ul><li><a href="/" class="brand">Xưởng video</a></li></ul>
+      <ul>
+        <li><a href="/" {% if nav == 'home' %}aria-current="page"{% endif %}>Tổng quan</a></li>
+        <li><a href="/ideas" data-open="/ideas" data-title="Kho ý tưởng">Ý tưởng</a></li>
+        <li><a href="/episodes" data-open="/episodes" data-title="Đang làm &amp; duyệt">Đang làm</a></li>
+        <li><a href="/posts" data-open="/posts" data-title="Đăng bài">Đăng bài</a></li>
+        <li><a href="/samples" data-open="/samples" data-title="Mẫu video">Mẫu video</a></li>
+        <li><a href="/settings" data-open="/settings" data-title="Cài đặt">Cài đặt</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="{{ self.wrap() }}">
+    {% block content %}{% endblock %}
+  </main>
+
+  {# Hộp thoại dùng chung: mọi phần tử có data-open="URL" mở URL đó ở đây. Link, form bên trong chạy tại chỗ (hx-boost). #}
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <article class="dlg-box">
+      <header class="dlg-head">
+        <button type="button" class="dlg-back" id="dlg-back" aria-label="Quay lại" hidden>←</button>
+        <h2 id="dlg-title">…</h2>
+        <a id="dlg-full" href="#" class="dlg-full" title="Mở thành trang riêng">⤢</a>
+        <button type="button" class="dlg-x" aria-label="Đóng" onclick="closeDlg()">✕</button>
+      </header>
+      <div id="dlg-body" hx-boost="true" hx-target="#dlg-body" hx-swap="innerHTML show:top" hx-push-url="false"></div>
+    </article>
+  </dialog>
+
+  <script>
+  (function () {
+    const dlg = document.getElementById('dlg');
+    const body = document.getElementById('dlg-body');
+    const title = document.getElementById('dlg-title');
+    const back = document.getElementById('dlg-back');
+    const full = document.getElementById('dlg-full');
+    let stack = [];   // các URL đã mở trong hộp thoại, để nút ←
+
+    function load(url) {
+      body.innerHTML = '<p aria-busy="true">Đang mở…</p>';
+      htmx.ajax('GET', url, { target: '#dlg-body', swap: 'innerHTML' });
+    }
+
+    window.openDlg = function (url, name) {
+      stack = [url];
+      title.textContent = name || '';
+      full.href = url;
+      back.hidden = true;
+      if (!dlg.open) dlg.showModal();
+      load(url);
+    };
+
+    window.closeDlg = function () {
+      if (dlg.open) dlg.close();
+    };
+
+    // Làm mới nội dung đang mở (vd. tải lên xong, dựng xong); ngoài hộp thoại thì tải lại trang.
+    window.reloadView = function () {
+      if (dlg.open && stack.length) load(stack[stack.length - 1]);
+      else location.reload();
+    };
+    document.body.addEventListener('reloadView', window.reloadView);
+
+    back.addEventListener('click', function () {
+      if (stack.length > 1) { stack.pop(); load(stack[stack.length - 1]); }
+    });
+
+    // Bấm vào khu / mục có data-open (mục con thắng khu cha; nút, link thật bên trong tự xử lý)
+    document.addEventListener('click', function (e) {
+      const el = e.target.closest('[data-open]');
+      if (!el) return;
+      const ctl = e.target.closest('a[href], button, input, select, textarea, label, summary');
+      if (ctl && ctl !== el && el.contains(ctl)) return;
+      e.preventDefault();
+      openDlg(el.dataset.open, el.dataset.title || el.textContent.trim());
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.matches('.zone[data-open]')) e.target.click();
+    });
+
+    // Trong hộp thoại: bấm link → thêm vào lịch sử (nút ←); gửi form / tải lại → thay trang hiện tại
+    let pushNext = false;
+    body.addEventListener('htmx:configRequest', function (e) {
+      const elt = e.detail.elt;
+      pushNext = !!(elt && elt.tagName === 'A' && body.contains(elt));
+    });
+    body.addEventListener('htmx:afterSwap', function (e) {
+      if (e.detail.target !== body) return;
+      const xhr = e.detail.xhr;
+      if (xhr && xhr.responseURL) {
+        const u = new URL(xhr.responseURL);
+        const url = u.pathname + u.search;
+        if (pushNext && url !== stack[stack.length - 1]) stack.push(url);
+        else if (stack.length) stack[stack.length - 1] = url;
+        else stack = [url];
+      }
+      pushNext = false;
+      const t = body.querySelector('.dlg-title');
+      if (t && t.textContent.trim()) title.textContent = t.textContent.replace(/\s*·\s*Xưởng video\s*$/, '').trim();
+      full.href = stack[stack.length - 1] || '#';
+      back.hidden = stack.length < 2;
+    });
+
+    // Đóng hộp thoại: bấm nền tối, phím Esc → làm mới các khu ở trang tổng
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) closeDlg(); });
+    dlg.addEventListener('close', function () {
+      body.innerHTML = '';
+      stack = [];
+      htmx.trigger(document.body, 'zonesRefresh');
+    });
+  })();
+  </script>
+<script>
+  // Nút "Sao chép": data-copy="#id" → chép chữ của phần tử đó
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-copy]');
+    if (!b) return;
+    const el = document.querySelector(b.dataset.copy);
+    if (!el) return;
+    navigator.clipboard.writeText(el.innerText.trim()).then(function () {
+      const t = b.textContent; b.textContent = 'Đã chép ✓'; b.classList.add('done');
+      setTimeout(function () { b.textContent = t; b.classList.remove('done'); }, 1500);
+    });
+  });
+</script>
+</body>
+</html>

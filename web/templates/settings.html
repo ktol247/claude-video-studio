@@ -1,0 +1,101 @@
+{% extends layout %}
+{% block title %}Cài đặt · Xưởng video{% endblock %}
+{% block content %}
+<h1>Cài đặt</h1>
+{% if msg %}<p class="muted">{{ msg }}</p>{% endif %}
+
+<form method="post" action="/settings" class="settings">
+  <h3>Công cụ mặc định</h3>
+  <p class="muted">Mỗi đợt "Tạo video" vẫn chọn được công cụ khác; mỗi tập dựng lại được bằng công cụ khác ở trang duyệt.
+    Thêm công cụ mới: thêm một file vào <code>modules/&lt;module&gt;/providers/</code> rồi khởi động lại app.</p>
+  <div class="choices sgrid">
+    {% for key, label, opts, current in modules %}
+    <label>{{ label }}
+      <select name="{{ key }}" {% if key == 'voice' %}id="voice-provider"{% endif %}>
+        {% for o in opts %}<option value="{{ o.id }}" {% if o.id == current %}selected{% endif %} {% if not o.ok %}disabled{% endif %}>{{ o.name }}{% if not o.ok %} — {{ o.why }}{% endif %}</option>{% endfor %}
+      </select>
+      {% for o in opts %}{% if o.id == current and o.note %}<small class="muted">{{ o.note }}</small>{% endif %}{% endfor %}
+    </label>
+    {% endfor %}
+  </div>
+
+  <h3>Giọng đọc</h3>
+  <div class="sgrid">
+    <label class="s3">Giọng
+      <select name="voice.voice" id="voice-name">
+        {% for pid, voices in voice_lists.items() %}
+          <optgroup label="{{ pid }}">{% for vid, vname in voices %}<option value="{{ vid }}" data-provider="{{ pid }}" {% if vid == voice %}selected{% endif %}>{{ vname }} · {{ vid }}</option>{% endfor %}</optgroup>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tốc độ <input type="text" name="voice.rate" value="{{ rate }}"></label>
+    <input type="text" id="pv-text" class="s3" value="Tro bếp và mỡ lợn, hai thứ bẩn, sao lại trộn thành xà phòng?" aria-label="Câu đọc thử"
+      onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('pv-btn').click();}">
+    <button type="button" id="pv-btn" class="outline" hx-post="/voice/preview" hx-target="#preview-out" hx-indicator="#preview-busy"
+      hx-vals='js:{text: document.getElementById("pv-text").value, voice: document.getElementById("voice-name").selectedOptions[0].value, provider: document.getElementById("voice-name").selectedOptions[0].dataset.provider}'>▶ Nghe thử <span id="preview-busy" class="htmx-indicator">…</span></button>
+  </div>
+  <div id="preview-out"></div>
+
+  <h3>Kênh</h3>
+  <div class="sgrid">
+    <label class="s3">Tên kênh (hiện trên video và ảnh bìa) <input type="text" name="channel.name" value="{{ channel }}"></label>
+    <label>Độ dài Shorts (giây) <input type="number" name="script.seconds" value="{{ seconds }}" min="15" max="60"></label>
+  </div>
+
+  <h3>Tự động đăng bài</h3>
+  <input type="hidden" name="publish.form" value="1">
+  <label><input type="checkbox" role="switch" name="review.auto" {% if review_auto %}checked{% endif %}>
+    Tự duyệt: kịch bản có nguồn thì tự duyệt, video qua kiểm tra (≤60 giây, đúng khung, có nguồn) thì tự duyệt; bước lỗi tự chạy lại tối đa 3 lần</label>
+  <label><input type="checkbox" role="switch" name="publish.auto" {% if pub.auto %}checked{% endif %}>
+    Duyệt video xong thì tự đăng: Claude soạn bài, xếp vào khung giờ trống kế tiếp rồi tải lên (cần chọn nền tảng YouTube ở trên)</label>
+  <div class="sgrid">
+    <label class="s3">Khung giờ đăng (cách nhau dấu phẩy) <input type="text" name="publish.slots" value="{{ pub.slots }}" placeholder="11:30, 19:00"></label>
+    <label>Chế độ mặc định
+      <select name="publish.privacy">
+        {% for v, t in [('public', 'Công khai'), ('unlisted', 'Không công khai'), ('private', 'Riêng tư')] %}
+        <option value="{{ v }}" {% if v == pub.privacy %}selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <fieldset class="sdays">
+    <legend class="muted">Ngày đăng</legend>
+    {% for d, t in [(0,'T2'),(1,'T3'),(2,'T4'),(3,'T5'),(4,'T6'),(5,'T7'),(6,'CN')] %}
+    <label><input type="checkbox" name="publish.days" value="{{ d }}" {% if d in pub.days %}checked{% endif %}> {{ t }}</label>
+    {% endfor %}
+  </fieldset>
+  <label><input type="checkbox" name="publish.sources_comment" {% if pub.sources_comment %}checked{% endif %}>
+    Đăng một bình luận liệt kê nguồn tham khảo (API không ghim được, ghim tay trong YouTube Studio)</label>
+  <p class="muted">Bỏ trống khung giờ thì bài không tự gợi ý giờ và sẽ đăng ngay. Mỗi ngày API YouTube cho đăng khoảng 6 video.</p>
+
+  <button type="submit">Lưu cài đặt</button>
+</form>
+
+<article class="card" id="youtube">
+  <h3>Kết nối YouTube</h3>
+  {% if youtube.ok %}
+    <p class="ok">Đã kết nối{% if youtube.channel %}: <a href="{{ youtube.channel.url }}" target="_blank" rel="noopener">{{ youtube.channel.title }}</a>{% endif %}</p>
+    <form method="post" action="/youtube/disconnect"><button type="submit" class="outline secondary">Ngắt kết nối</button></form>
+  {% elif youtube.has_secret %}
+    <p class="muted">Đã có <code>client_secret.json</code>. Bấm để đăng nhập Google và cho app quyền tải video lên kênh.</p>
+    <a href="/youtube/auth" role="button" hx-boost="false">Kết nối YouTube</a>
+  {% else %}
+    <p class="muted">Làm một lần, khoảng 5 phút. Mỗi bước bấm link để mở đúng trang (đăng nhập bằng tài khoản Google sở hữu kênh):</p>
+    <ol class="steps">
+      <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Tạo project</a>: đặt tên bất kỳ (vd. <i>claude-video-studio</i>) → <b>Create</b>.</li>
+      <li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Bật YouTube Data API v3</a> → bấm <b>Enable</b>.</li>
+      <li><a href="https://console.cloud.google.com/auth/overview/create" target="_blank" rel="noopener">Tạo màn hình đồng ý</a>: điền tên app và email của bạn, chọn <b>External</b> → <b>Create</b>.</li>
+      <li><a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Thêm bạn làm người thử</a>: mục <b>Test users</b> → <b>Add users</b> → nhập email của bạn → <b>Save</b>.</li>
+      <li><a href="https://console.cloud.google.com/auth/clients/create" target="_blank" rel="noopener">Tạo OAuth client</a>: Application type chọn <b>Desktop app</b> → <b>Create</b> → bấm <b>Download JSON</b>.</li>
+      <li>Chọn file JSON vừa tải về (thường nằm trong thư mục Downloads), app tự lưu rồi mở trang đăng nhập Google:
+        <form method="post" action="/youtube/secret" enctype="multipart/form-data" hx-boost="false" class="row" style="margin-top:.4rem">
+          <input type="file" name="file" accept=".json,application/json" required onchange="this.form.submit()">
+        </form>
+      </li>
+    </ol>
+    <p class="muted">Lúc đăng nhập Google báo "Google chưa xác minh ứng dụng này": bấm <b>Tiếp tục</b> (app của chính bạn, chạy trên máy bạn).
+      Video tải qua API của project chưa được Google
+      <a href="https://support.google.com/youtube/contact/yt_api_form" target="_blank" rel="noopener">duyệt (audit)</a>
+      sẽ bị khóa ở chế độ riêng tư: gửi đơn duyệt một lần để đăng công khai.</p>
+  {% endif %}
+</article>
+{% endblock %}

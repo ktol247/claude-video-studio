@@ -1,0 +1,105 @@
+{% extends layout %}
+{% block title %}{{ ep.title }} · Xưởng video{% endblock %}
+{% block content %}
+<p><a href="/episodes">← Đang làm &amp; duyệt</a></p>
+<h1>{{ ep.title }}</h1>
+{% if msg %}<p class="muted">{{ msg }}</p>{% endif %}
+{% set job = job %}{% include "review/_status.html" %}
+
+{% if ep.status == 'duyet_video' or video %}
+<section class="review" style="margin-top:1.5rem">
+  <div>
+    {% if video %}
+      <video class="preview" id="player" controls src="/files/{{ video.path }}"></video>
+      <p class="muted">Dựng bằng: <b>{{ video.meta_json | fromjson_renderer }}</b></p>
+      {% if videos|length > 1 %}
+      <details><summary>Các bản dựng trước ({{ videos|length - 1 }})</summary>
+        <ul>{% for v in videos[1:] %}<li><a href="/files/{{ v.path }}" target="_blank">{{ v.meta_json | fromjson_renderer }} · {{ v.created_at.strftime('%H:%M %d/%m') }}</a></li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+    {% endif %}
+  </div>
+  <div>
+    {% if checks %}
+    <h3>Kiểm tra tự động</h3>
+    <ul class="checks">{% for c in checks %}<li class="{{ 'ok' if c.ok else 'bad' }}">{{ '✓' if c.ok else '✗' }} {{ c.label }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    <h3>Góp ý theo mốc thời gian</h3>
+    <form method="post" action="/episodes/{{ ep.id }}/feedback" class="row">
+      <input type="text" name="at" id="at" placeholder="giây" style="max-width:6rem" aria-label="Mốc thời gian (giây)">
+      <button type="button" class="outline" onclick="document.getElementById('at').value=(document.getElementById('player')?.currentTime||0).toFixed(1)">Lấy giây đang xem</button>
+      <input type="text" name="text" class="grow" placeholder="Ví dụ: chữ nhỏ quá, đọc sai tên…" required aria-label="Góp ý">
+      <button type="submit">Ghi</button>
+    </form>
+    {% for f in feedback %}
+      <form method="post" action="/feedback/{{ f.id }}/toggle" class="row">
+        <input type="hidden" name="eid" value="{{ ep.id }}">
+        <label><input type="checkbox" onchange="this.form.submit()" {% if f.resolved %}checked{% endif %}>
+          {% if f.at_sec is not none %}<b>{{ '%.1f'|format(f.at_sec) }}s</b> · {% endif %}{% if f.resolved %}<s>{{ f.text }}</s>{% else %}{{ f.text }}{% endif %}</label>
+      </form>
+    {% endfor %}
+
+    <div class="card" style="margin-top:1rem">
+      <form method="post" action="/episodes/{{ ep.id }}/rerender" class="row">
+        <label class="grow">Dựng lại bằng
+          <select name="renderer">
+            {% for o in render_opts %}<option value="{{ o.id }}" {% if o.id == current_renderer %}selected{% endif %} {% if not o.ok %}disabled{% endif %}>{{ o.name }}{% if not o.ok %} — {{ o.why }}{% endif %}</option>{% endfor %}
+          </select>
+        </label>
+        <label><input type="checkbox" name="revoice" value="1"> Đọc lại giọng</label>
+        <button type="submit" class="secondary">↻ Dựng lại</button>
+      </form>
+      {% if ep.status == 'duyet_video' %}
+      <form method="post" action="/episodes/{{ ep.id }}/approve-video"><button type="submit">✓ Duyệt video, soạn bài đăng</button></form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if pack %}
+<h2 style="margin-top:2rem">Bài đăng</h2>
+{% set pk = pack %}{% set open_ = true %}{% include "publish/_manual.html" %}
+<p class="small"><a href="/posts#ep-{{ ep.id }}">Sửa bài, hẹn giờ ở trang Đăng bài →</a></p>
+{% endif %}
+
+{% if script %}
+<details class="script-box" {% if ep.status in ('duyet_kich_ban', 'viet_kich_ban') or not pack %}open{% endif %}>
+<summary><h2 style="display:inline">Kịch bản</h2> <small class="muted">{{ script.scenes|length }} cảnh · bấm để {{ 'thu gọn' if ep.status == 'duyet_kich_ban' else 'mở' }}</small></summary>
+<form method="post" action="/episodes/{{ ep.id }}/script">
+  <label>Tiêu đề <input type="text" name="title" value="{{ script.title }}"></label>
+  <input type="hidden" name="count" value="{{ script.scenes|length }}">
+  {% for sc in script.scenes %}
+  <div class="scene">
+    <div class="row"><b>Cảnh {{ loop.index }}</b><label class="muted"><input type="checkbox" name="del_{{ loop.index0 }}"> xóa cảnh</label></div>
+    <label>Lời đọc <textarea name="voice_{{ loop.index0 }}" rows="2">{{ sc.voice }}</textarea></label>
+    <div class="row">
+      <label class="grow">Chữ trên màn hình <input type="text" name="screen_{{ loop.index0 }}" value="{{ sc.screen }}"></label>
+      <label class="grow">Mô tả hình <input type="text" name="visual_{{ loop.index0 }}" value="{{ sc.visual }}"></label>
+    </div>
+  </div>
+  {% endfor %}
+  <label><input type="checkbox" name="add_scene" value="1"> Thêm một cảnh ở cuối</label>
+  <label>Cảnh báo an toàn (để trống nếu không cần) <input type="text" name="safety" value="{{ script.safety }}"></label>
+  <label>Câu hỏi mời bình luận (bình luận đầu tiên + dòng đầu mô tả) <input type="text" name="comment" value="{{ script.comment }}"></label>
+  <label>Nguồn (mỗi dòng: tên | đường dẫn)
+    <textarea name="sources" rows="3">{% for s in script.sources %}{{ s.title }} | {{ s.url }}
+{% endfor %}</textarea></label>
+  <div class="row">
+    <button type="submit" class="secondary">Lưu</button>
+    {% if ep.status == 'duyet_kich_ban' %}<button type="submit" name="approve" value="1">✓ Lưu &amp; duyệt kịch bản</button>{% endif %}
+  </div>
+</form>
+{% if ep.status in ('duyet_kich_ban', 'loi') %}
+<form method="post" action="/episodes/{{ ep.id }}/rewrite"><button type="submit" class="outline">Viết lại kịch bản từ đầu</button></form>
+{% endif %}
+</details>
+{% endif %}
+
+{% if ep.status not in ('da_dang',) %}
+<form method="post" action="/episodes/{{ ep.id }}/cancel" onsubmit="return confirm('Hủy tập này? Ý tưởng sẽ quay về Chưa làm.')" style="margin-top:2rem">
+  <button type="submit" class="outline secondary">Hủy tập</button>
+</form>
+{% endif %}
+{% endblock %}

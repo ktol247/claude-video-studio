@@ -1,0 +1,268 @@
+{% extends layout %}
+{% block title %}Đăng bài · Xưởng video{% endblock %}
+{% block content %}
+{% set LABEL = {'chua_dang': 'Chưa đăng', 'dang_tai': 'Đang tải lên', 'da_hen_gio': 'Đã hẹn giờ', 'tam_hoan': 'Tạm hoãn', 'da_dang': 'Đã đăng', 'da_xoa': 'Đã xóa khỏi kênh', 'loi': 'Đăng lỗi'} %}
+{% macro url(f_=flt, pl_=pl, g_=g) %}/posts{% set q = [] %}{% for k, v in [('f', f_), ('pl', pl_), ('g', g_)] %}{% if v %}{% set _ = q.append(k ~ '=' ~ (v|urlencode)) %}{% endif %}{% endfor %}{% if q %}?{{ q|join('&') }}{% endif %}{% endmacro %}
+{% macro postpone_form(action) %}
+    <form method="post" action="{{ action }}" class="row postpone">
+      <input type="hidden" name="f" value="{{ f }}">
+      <span class="muted small">Tạm hoãn:</span>
+      <button type="submit" name="choice" value="3" class="outline secondary">3 ngày</button>
+      <button type="submit" name="choice" value="7" class="outline secondary">7 ngày</button>
+      <button type="submit" name="choice" value="forever" class="outline secondary"
+              onclick="return confirm('Tạm hoãn vô thời hạn? Video (nếu đã lên kênh) sẽ chuyển Riêng tư cho tới khi bấm Tiếp tục.')">Vô thời hạn</button>
+    </form>
+{% endmacro %}
+<div class="row" style="justify-content:space-between">
+  <h1>Đăng bài</h1>
+  {% if yt_ok %}
+  <form method="post" action="/posts/sync"><input type="hidden" name="f" value="{{ f }}">
+    <button type="submit" class="outline" title="Đọc danh sách video trên kênh: cập nhật trạng thái, lượt xem, playlist; gom mọi video cùng tên (đăng tay, đăng lại) vào tập. Tập có video trên kênh tính là đã đăng.">⟳ Đồng bộ với kênh</button>
+    {% if last_sync %}<small class="muted">tự đồng bộ, lần cuối {{ last_sync.strftime('%H:%M %d/%m') }}</small>{% endif %}
+  </form>
+  {% endif %}
+</div>
+{% if msg %}<p class="flash">{{ msg }}</p>{% endif %}
+{% if not yt_ok %}<p class="error">YouTube chưa sẵn sàng: {{ yt_why }}. <a href="/settings#youtube">Mở Cài đặt</a> · Vẫn xuất được gói đăng tay trong mục “Sửa”.</p>{% endif %}
+
+{% if related %}
+<details class="fold">
+  <summary><b>↪ Cần đặt Related video ({{ related|length }})</b>
+    <small class="muted">đặt trong YouTube Studio → video → Chi tiết → Video liên quan, xong bấm “Đã đặt”</small> <span class="tog"><span class="when-closed">xem chi tiết ▸</span><span class="when-open">thu gọn ▴</span></span></summary>
+  <table class="fold-table small">
+    <thead><tr><th style="width:9rem">Playlist</th><th style="width:3.5rem">Tập</th><th>Video (mở Studio)</th><th>Trỏ tới</th><th style="width:6.5rem"></th></tr></thead>
+    <tbody>
+    {% for t in related %}
+    <tr>
+      <td class="nowrap">{{ t.group }}</td>
+      <td class="num">{{ t.n }}</td>
+      <td class="cut"><a href="https://studio.youtube.com/video/{{ t.post.video_id }}/edit" target="_blank" rel="noopener" title="{{ t.post.title }}">{{ t.post.title }} ↗</a></td>
+      <td class="cut"><a href="{{ t.to.url }}" target="_blank" rel="noopener" title="{{ t.to.title }}">{{ t.to.title }}</a></td>
+      <td><form method="post" action="/posts/{{ t.post.id }}/related-done">
+        <input type="hidden" name="f" value="{{ f }}"><input type="hidden" name="video_id" value="{{ t.to.video_id }}">
+        <button type="submit" class="outline secondary">Đã đặt</button></form></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</details>
+{% endif %}
+{% if upcoming %}
+<details class="fold">
+  <summary><b>📅 Sắp lên sóng ({{ upcoming|length }})</b>
+    <small class="muted">kế tiếp: <span class="badge b-da_hen_gio">{{ upcoming[0].at.strftime('%a %d/%m %H:%M') }}</span> {{ upcoming[0].title }}</small> <span class="tog"><span class="when-closed">xem chi tiết ▸</span><span class="when-open">thu gọn ▴</span></span></summary>
+  <table class="fold-table small">
+    <thead><tr><th style="width:10rem">Giờ lên sóng</th><th>Video</th></tr></thead>
+    <tbody>
+    {% for u in upcoming %}
+    <tr><td class="nowrap"><span class="badge b-da_hen_gio">{{ u.at.strftime('%a %d/%m %H:%M') }}</span></td>
+      <td class="cut">{% if u.url %}<a href="{{ u.url }}" target="_blank" rel="noopener" title="{{ u.title }}">{{ u.title }}</a>{% else %}<span title="{{ u.title }}">{{ u.title }}</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</details>
+{% endif %}
+
+<nav class="filters">
+  {% for key, name in filters %}
+  <a href="{{ url(f_=key) }}" {% if flt == key %}aria-current="page"{% endif %}>{{ name }} <small class="muted">{{ counts[key] }}</small></a>
+  {% endfor %}
+</nav>
+<nav class="filters small">
+  <span class="muted">Playlist:</span>
+  <a href="{{ url(pl_='') }}" {% if not pl %}aria-current="page"{% endif %}>Tất cả</a>
+  {% for plid, name, n in lists %}{% if n or plid == pl %}
+  <a href="{{ url(pl_=plid) }}" {% if pl == plid %}aria-current="page"{% endif %}>{{ name }} <small class="muted">{{ n }}</small></a>
+  {% endif %}{% endfor %}
+  ·
+  {% if g != '0' %}<a href="{{ url(g_='0') }}" aria-current="page">✓ Gom theo playlist → tập</a>{% else %}<a href="{{ url(g_='') }}">Gom theo playlist → tập</a>{% endif %}
+</nav>
+{% if yt_ok %}
+<details class="vedit">
+  <summary>Tạo playlist mới…</summary>
+  <form method="post" action="/posts/new-playlist">
+    <input type="hidden" name="f" value="{{ f }}">
+    <div class="row">
+      <input type="text" name="title" class="grow" placeholder="Tên playlist" maxlength="150" required aria-label="Tên playlist">
+      <select name="group" aria-label="Gắn với nhóm ý tưởng" class="grow">
+        <option value="">— Không gắn nhóm ý tưởng —</option>
+        {% for gr in groups %}<option>{{ gr }}</option>{% endfor %}
+      </select>
+    </div>
+    <textarea name="description" rows="2" placeholder="Mô tả playlist (không bắt buộc)" aria-label="Mô tả"></textarea>
+    <button type="submit" class="outline">Tạo playlist trên kênh</button>
+  </form>
+</details>
+{% endif %}
+{% if yt_ok and playlists and groups %}
+<details class="vedit">
+  <summary>Đưa cả nhóm ý tưởng vào một playlist…</summary>
+  <form method="post" action="/posts/group-playlist" class="row">
+    <input type="hidden" name="f" value="{{ f }}">
+    <select name="group" aria-label="Nhóm ý tưởng" class="grow">{% for gr in groups %}<option>{{ gr }}</option>{% endfor %}</select>
+    <select name="playlist_id" aria-label="Playlist" class="grow">{% for plid, name in playlists %}<option value="{{ plid }}">{{ name }}</option>{% endfor %}</select>
+    <button type="submit" class="outline" onclick="return confirm('Thêm mọi video đã lên kênh của nhóm này vào playlist? Bài sau của nhóm cũng tự vào playlist này.')">Gom vào playlist</button>
+  </form>
+</details>
+{% endif %}
+
+<div class="vlist">
+{% set ns = namespace(last=None) %}
+{% for r in rows %}{% set p = r.post %}{% set ep = r.ep %}
+{% if g != '0' and r.playlist != ns.last %}{% set ns.last = r.playlist %}<h3 class="plhead">{{ r.playlist or 'Chưa vào playlist' }}</h3>{% endif %}
+<div class="vrow" id="{{ 'post-%s' % p.id if p.id else 'ep-%s' % ep.id }}">
+  <a href="/episodes/{{ ep.id }}" class="vthumb">
+    {% if r.thumb %}<img src="/files/{{ r.thumb.path }}" alt="">{% else %}<span>▶</span>{% endif %}
+  </a>
+
+  <div class="vinfo">
+    {% if r.ep_no %}<span class="badge">Tập {{ r.ep_no }}</span> {% endif %}<a href="/episodes/{{ ep.id }}" class="vtitle">{{ p.title or ep.title }}</a>
+    <div class="row small">
+      <span class="badge b-{{ r.key }}">{{ LABEL[r.key] }}{% if p.status == 'da_xuat' %} · đã xuất gói{% endif %}</span>
+      {% if r.key == 'da_hen_gio' and p.publish_at %}<span>lên sóng <b>{{ p.publish_at.strftime('%H:%M %d/%m') }}</b></span>{% endif %}
+      {% if p.status == 'cho_tai' and p.publish_at %}<span>chờ hạn mức API để tải lên, lên sóng <b>{{ p.publish_at.strftime('%H:%M %d/%m') }}</b></span>{% endif %}
+      {% if r.key == 'tam_hoan' %}<span>{% if p.publish_at %}tiếp tục lúc <b>{{ p.publish_at.strftime('%H:%M %d/%m') }}</b>{% else %}vô thời hạn{% endif %}</span>{% endif %}
+      {% if p.video_id and r.copies > 1 and r.key in ('da_hen_gio', 'da_dang', 'tam_hoan') %}<span class="badge b-loi" title="Tập này có {{ r.copies }} bản trên kênh">{{ r.copies }} bản trên kênh</span>{% endif %}
+      {% if r.key == 'da_dang' %}<span>{{ '{:,}'.format(p.views).replace(',', '.') }} lượt xem</span>{% endif %}
+      {% if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener">Xem trên YouTube ↗</a>{% endif %}
+      {% if p.video_id %}<a href="https://studio.youtube.com/video/{{ p.video_id }}/edit" target="_blank" rel="noopener">Studio ↗</a>{% endif %}
+      {% if r.video %}<a href="/files/{{ r.video.path }}" target="_blank">Xem video</a>{% endif %}
+      {% if r.playlist and g == '0' %}<span class="muted">▤ {{ r.playlist }}</span>{% endif %}
+      {% if r.drafting %}<span class="muted">Claude đang soạn bài…</span>{% endif %}
+    </div>
+    {% if r.related %}{% set rl = r.related %}
+    <div class="small related-line"><span>↪ Related</span>
+      {% if rl.url %}
+        {% set done = p.related_set == rl.video_id %}
+        {% if done %}<span class="badge b-da_dang" title="Bạn đã xác nhận đặt Related video này trong YouTube Studio">✓ đã đặt</span>
+        {% else %}<span class="badge b-duyet_video" title="YouTube không cho app đọc Related video: đặt trong Studio rồi bấm “✓ Đã đặt” để app ghi nhận">chưa xác nhận</span>{% endif %}
+        <a class="cut" href="{{ rl.url }}" target="_blank" rel="noopener" title="{{ rl.title }}">{{ rl.title }}</a>
+        <a href="https://studio.youtube.com/video/{{ p.video_id }}/edit" target="_blank" rel="noopener" title="Studio → Chi tiết → Video liên quan">Studio ↗</a>
+        {% if not done %}<form method="post" action="/posts/{{ p.id }}/related-done" class="related-ok">
+          <input type="hidden" name="f" value="{{ f }}"><input type="hidden" name="video_id" value="{{ rl.video_id }}">
+          <button type="submit" class="outline secondary" title="Đã đặt trong YouTube Studio">✓ Đã đặt</button></form>{% endif %}
+      {% else %}<span class="muted cut" title="{{ rl.title }}">chờ “{{ rl.title }}” lên sóng</span>{% endif %}
+    </div>{% endif %}
+    {% if r.key in ('chua_dang', 'loi', 'tam_hoan') %}{% set pk = r.pack %}{% set open_ = r.key != 'tam_hoan' and not yt_ok or r.key == 'loi' %}{% include "publish/_manual.html" %}{% endif %}
+    {% if r.key == 'dang_tai' %}<div hx-get="/posts/{{ p.id }}/progress" hx-trigger="load, every 3s" class="progress-cell"></div>{% endif %}
+    {% if p.notes %}
+    {% set note_lines = p.notes.strip().splitlines() | select | list %}
+    {% set note_heads = [] %}{% for l in note_lines %}{% set _ = note_heads.append(l.split(':')[0] if ':' in l[:60] else l[:50]) %}{% endfor %}
+    <details class="note-fold">
+      <summary title="Bấm để xem chi tiết">⚠ {% if note_heads|length > 1 %}{{ note_heads|length }} việc chưa xong: {% endif %}{{ note_heads|join(' · ') }}
+        <span class="tog"><span class="when-closed">xem chi tiết ▸</span><span class="when-open">thu gọn ▴</span></span></summary>
+      <ul class="note-list">{% for l in note_lines %}<li>{{ l }}</li>{% endfor %}</ul>
+      {% if p.video_id and 'ảnh bìa' in p.notes and yt_ok %}
+      <form method="post" action="/posts/{{ p.id }}/thumbnail" style="margin-top:.3rem">
+        <input type="hidden" name="f" value="{{ f }}">
+        <button type="submit" class="outline secondary" style="padding:.25rem .6rem;font-size:.8rem;width:auto">Đặt lại ảnh bìa</button>
+      </form>
+      {% endif %}
+    </details>
+    {% endif %}
+  </div>
+
+  <div class="vact">
+  {% if r.key in ('chua_dang', 'loi') %}
+    <form method="post" action="/posts/ep/{{ ep.id }}" id="f-{{ ep.id }}">
+      <input type="hidden" name="f" value="{{ f }}">
+      <div class="row">
+        <select name="privacy" aria-label="Chế độ" class="compact">
+          {% for v, t in [('public', 'Công khai'), ('unlisted', 'Không công khai'), ('private', 'Riêng tư')] %}
+          <option value="{{ v }}" {% if v == p.privacy %}selected{% endif %}>{{ t }}</option>{% endfor %}
+        </select>
+        <button type="submit" name="action" value="now" {% if not yt_ok %}disabled{% endif %}
+                onclick="return confirm('Đăng “{{ (p.title or ep.title)|replace('\'', '’')|replace('"', '”') }}” lên YouTube ngay?')">Đăng ngay</button>
+      </div>
+      <div class="row">
+        <input type="datetime-local" name="publish_at" class="compact" aria-label="Giờ hẹn"
+               value="{{ p.publish_at.strftime('%Y-%m-%dT%H:%M') if p.publish_at else '' }}"
+               placeholder="{{ slot.strftime('%Y-%m-%dT%H:%M') if slot else '' }}">
+        <button type="submit" name="action" value="schedule" class="secondary" {% if not yt_ok %}disabled{% endif %}>Hẹn giờ</button>
+        <button type="submit" name="action" value="next_slot" class="outline secondary" title="Điền khung giờ trống kế tiếp theo lịch đăng{% if slot %} ({{ slot.strftime('%H:%M %d/%m') }}){% endif %}">⏱</button>
+      </div>
+      <details class="vedit">
+        <summary>Sửa tiêu đề, mô tả, bản dựng…</summary>
+        <label>Tiêu đề
+          <input type="text" name="title" value="{{ p.title }}" list="t-{{ ep.id }}" maxlength="100">
+          <datalist id="t-{{ ep.id }}">{% for t in p.title_options %}<option value="{{ t }}">{% endfor %}</datalist>
+        </label>
+        <label>Mô tả <textarea name="description" rows="5" maxlength="5000">{{ p.description }}</textarea></label>
+        <label>Thẻ (cách nhau dấu phẩy) <input type="text" name="tags" value="{{ p.tags }}"></label>
+        <div class="choices">
+          <label>Bản dựng
+            <select name="video_asset_id">
+              {% for v in r.videos %}{% set tool = v.path.replace('\\', '/').split('/renders/')[-1].split('/')[0] %}
+              <option value="{{ v.id }}" {% if r.video and v.id == r.video.id %}selected{% endif %}>{{ tool }} · {{ v.created_at.strftime('%d/%m %H:%M') }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Playlist
+            {% if playlists %}
+            <select name="playlist_id">
+              <option value="">— Không thêm —</option>
+              {% for plid, name in playlists %}<option value="{{ plid }}" {% if plid == p.playlist_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+            </select>
+            {% else %}<input type="text" name="playlist_id" value="{{ p.playlist_id }}" placeholder="ID playlist (PL…)">{% endif %}
+          </label>
+        </div>
+        <div class="row">
+          <button type="submit" name="action" value="save" class="secondary">Lưu</button>
+          <button type="submit" name="action" value="redraft" class="outline" formnovalidate>✨ Claude soạn lại</button>
+          <button type="submit" name="action" value="export" class="outline secondary">Xuất gói đăng tay</button>
+        </div>
+      </details>
+    </form>
+    {% if p.id %}
+    <details class="vedit"><summary>Đã đăng tay? Dán link</summary>
+      <form method="post" action="/posts/{{ p.id }}/posted" class="row">
+        <input type="hidden" name="f" value="{{ f }}">
+        <input type="url" name="url" class="grow compact" placeholder="https://youtube.com/shorts/…" required aria-label="Link bài đã đăng">
+        <button type="submit" class="outline">Đánh dấu đã đăng</button>
+      </form>
+    </details>
+    {% endif %}
+    {{ postpone_form('/posts/%s/postpone' % p.id if p.id else '/posts/ep/%s/postpone' % ep.id) }}
+
+  {% elif r.key == 'da_hen_gio' %}
+    <form method="post" action="/posts/{{ p.id }}/reschedule">
+      <input type="hidden" name="f" value="{{ f }}">
+      <div class="row">
+        <input type="datetime-local" name="publish_at" class="compact" aria-label="Giờ hẹn mới"
+               value="{{ p.publish_at.strftime('%Y-%m-%dT%H:%M') if p.publish_at else '' }}">
+        <button type="submit" name="action" value="change" class="secondary">Đổi giờ</button>
+      </div>
+      <button type="submit" name="action" value="now" class="outline" onclick="return confirm('Cho video lên sóng ngay bây giờ?')">Lên sóng ngay</button>
+    </form>
+    {{ postpone_form('/posts/%s/postpone' % p.id) }}
+  {% elif r.key == 'tam_hoan' %}
+    <form method="post" action="/posts/{{ p.id }}/resume">
+      <input type="hidden" name="f" value="{{ f }}">
+      <button type="submit" {% if p.video_id and not yt_ok %}disabled{% endif %}
+              onclick="return confirm('{{ 'Cho video lên sóng lại ngay?' if p.video_id else 'Tiếp tục: bài về hàng chờ đăng?' }}')">▶ Tiếp tục</button>
+    </form>
+    {{ postpone_form('/posts/%s/postpone' % p.id) }}
+  {% elif r.key == 'da_dang' %}
+    <span class="muted small">{{ {'public': 'Công khai', 'unlisted': 'Không công khai', 'private': 'Riêng tư'}.get(p.privacy, '') }}</span>
+    {% if p.video_id %}{{ postpone_form('/posts/%s/postpone' % p.id) }}{% endif %}
+  {% endif %}
+  {% if p.video_id and r.key in ('da_dang', 'da_hen_gio', 'tam_hoan') and yt_ok and playlists %}
+    <form method="post" action="/posts/{{ p.id }}/playlist" class="row pl-move" title="Chọn playlist khác để chuyển video này sang đó trên YouTube">
+      <input type="hidden" name="f" value="{{ f }}">
+      <label class="small muted" for="pl-{{ p.id }}">Playlist:</label>
+      <select id="pl-{{ p.id }}" name="playlist_id" class="compact" data-was="{{ p.playlist_id or '' }}"
+        onchange="if (confirm('Chuyển video này sang ' + (this.value ? 'playlist “' + this.selectedOptions[0].text + '”' : 'ngoài playlist (gỡ khỏi playlist)') + ' trên YouTube?')) this.form.requestSubmit(); else this.value = this.dataset.was;">
+        <option value="">— Không playlist —</option>
+        {% for plid, name in playlists %}<option value="{{ plid }}" {% if plid == p.playlist_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </form>
+  {% endif %}
+  {% if r.key == 'da_xoa' %}
+    <span class="muted small">Video không còn trên kênh</span>
+  {% endif %}
+  </div>
+</div>
+{% else %}
+<p class="muted">{% if flt or pl %}Không có video nào ở mục này.{% else %}Chưa có video nào. Video hiện ở đây ngay khi dựng xong.{% endif %}</p>
+{% endfor %}
+</div>
+{% endblock %}

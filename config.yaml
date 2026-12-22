@@ -1,0 +1,59 @@
+# Cấu hình mặc định. Những gì chọn trong trang "Cài đặt" của app sẽ ghi đè các giá trị ở đây.
+
+channel:
+  name: "Kênh của tôi"
+
+# Nhà cung cấp mặc định cho từng module (tên = tên file trong thư mục providers/ của module)
+providers:
+  script: claude_cli          # claude_cli | manual
+  voice: vieneu               # vieneu (chạy trên máy, Apache-2.0, dùng được khi bật kiếm tiền) | edge (chỉ để thử) | google | azure
+  render: lemo_engraving      # mọi video phải có hình minh họa: lemo_* hoặc explainer_* (explainer-video, Claude dựng cả video). slides chỉ để duyệt nháp, không đăng
+  publish: export             # export (gói đăng tay) | youtube (tự đăng qua API)
+
+script:
+  template: explainer5        # file trong modules/script/templates/
+  model: opus                 # model cho viết kịch bản (claude -p --model)
+  small_model: sonnet         # model cho việc nhỏ: tiêu đề, mô tả, thẻ
+  seconds: 45                 # độ dài mục tiêu của một video Shorts
+  words_per_second: 3.8
+  groups: {}                 # nhóm ý tưởng làm theo khuôn riêng, vd. "Chuỗi dài": {template: deep, seconds: 150}
+  ideas: {}                  # một ý tưởng (theo số id) làm khuôn riêng, vd. 12: {template: deep, seconds: 170}
+
+voice:
+  voice: "Hải Đăng"             # giọng VieNeu; đổi và nghe thử trong Cài đặt
+  rate: "+8%"
+  gap: 0.55                   # giây nghỉ giữa hai cảnh (bằng nghỉ sau dấu chấm)
+  pauses:                     # giây nghỉ sau dấu kết câu; mỗi câu đọc riêng rồi ghép (modules/voice/service.py). Phẩy: giọng tự đọc
+    stop: 0.55                # . !
+    question: 0.65            # ?  (để người xem kịp nghĩ)
+    ellipsis: 0.8             # …  dừng trước điểm quan trọng
+
+render:
+  width: 1080
+  height: 1920
+  fps: 30
+  illustration_model: opus    # model Claude vẽ hình minh họa cho lemo_*
+
+review:
+  auto: true                 # true: kịch bản có nguồn và video qua kiểm tra thì tự duyệt; bước lỗi tự chạy lại
+
+publish:
+  auto: true                 # true: duyệt video xong tự soạn bài và tự đăng (nền tảng youtube)
+  slots: ["12:00", "20:00"]   # khung giờ đăng; bài mới tự vào khung trống kế tiếp
+  days: [0, 1, 2, 3, 4, 5, 6]   # 0 = thứ 2 … 6 = chủ nhật
+  lead_minutes: 60            # khung giờ sớm nhất cách bây giờ bao lâu
+  uploads_per_day: 4          # tự tải lên tối đa bao nhiêu video mỗi ngày hạn mức API (~2.150/10.000 đơn vị mỗi video)
+  privacy: public             # public | unlisted | private
+  sources_comment: true       # đăng bình luận liệt kê nguồn tham khảo
+  playlists: {}               # nhóm ý tưởng → ID playlist
+  series_now: []              # nhóm đăng ngay khi video được duyệt, đúng thứ tự tập
+
+subtitles:
+  align_model: small          # mô hình Whisper để khớp thời điểm từng chữ (stable-ts, chạy trong .venv-align)
+
+# Quy trình: sự kiện nào thì chạy việc gì. Bỏ bước, thêm bước: sửa ở đây.
+pipeline:
+  episode.created: script     # có tập mới → viết kịch bản
+  script.approved: voice      # duyệt kịch bản → đọc giọng
+  voice.ready: render         # có giọng → dựng video
+  video.approved: post_draft  # duyệt video → soạn bài đăng

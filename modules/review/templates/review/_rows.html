@@ -1,0 +1,17 @@
+{% for r in rows %}{% set e = r.ep %}{% set j = r.job %}
+<tr>
+  <td class="num">{{ e.id }}</td>
+  <td><a href="/episodes/{{ e.id }}">{{ e.title }}</a></td>
+  <td><span class="badge b-{{ e.status }}">{{ EP_STATUS[e.status] }}</span></td>
+  <td class="progress-cell">
+    {% if j and j.status in ('queued', 'running') %}
+      <progress value="{{ j.progress }}" max="100"></progress><span class="muted">{{ j.message }}</span>
+    {% elif e.status == 'loi' %}<span class="bad">{{ e.error[:80] }}</span>
+    {% endif %}
+  </td>
+  <td class="muted">{% for k, v in e.choices.items() %}{{ k }}: {{ v }}<br>{% endfor %}</td>
+  <td>{% if e.status in ('duyet_kich_ban', 'duyet_video') %}<a href="/episodes/{{ e.id }}" role="button">Duyệt</a>{% endif %}</td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="muted">Chưa có tập nào. Vào Kho ý tưởng, tích ý tưởng rồi bấm "Tạo video".</td></tr>
+{% endfor %}

@@ -1,0 +1,46 @@
+{% extends layout %}
+{% block title %}Mẫu video · Xưởng video{% endblock %}
+{% block content %}
+<div class="samples-page">
+<h1>Mẫu video</h1>
+<p class="muted">10 giây đầu của cùng một tập, cùng giọng đọc, dựng bằng từng công cụ để so sánh. Chỉ dựng khi bấm “Dựng mẫu”. Chọn xong bấm “Dùng làm mặc định”:
+  các tập sau dựng bằng công cụ đó (từng tập vẫn dựng lại được bằng công cụ khác ở trang duyệt).</p>
+{% if msg %}<p class="muted"><strong>{{ msg }}</strong></p>{% endif %}
+
+<form method="post" action="/samples/episode" class="row">
+  <label class="grow">Tập mẫu
+    <select name="episode" onchange="this.form.submit()" {% if busy %}disabled{% endif %}>
+      {% for e in eps %}<option value="{{ e.id }}" {% if ep and e.id == ep.id %}selected{% endif %}>{{ e.id }} · {{ e.title }}</option>{% endfor %}
+    </select>
+  </label>
+</form>
+{% if busy %}<p class="muted" hx-get="/samples" hx-trigger="every 10s" hx-select=".samples-page" hx-target="closest .samples-page" hx-swap="outerHTML">⏳ Đang dựng mẫu, trang tự cập nhật…</p>{% endif %}
+
+{% for family, label in [("lemo", "lemo-opuscar: Claude vẽ ô hình minh họa, khung cố định"), ("explainer", "explainer-video: Claude dựng cả khung hình theo phong cách mẫu")] %}
+<h3>{{ label }}</h3>
+<div class="samples">
+  {% for c in cards if c.family == family %}
+  <article class="sample {% if c.current %}is-current{% endif %}">
+    <div class="sample-frame">
+      {% if c.url %}<video src="{{ c.url }}" controls preload="metadata" playsinline></video>
+      {% else %}<div class="sample-empty muted">{{ c.state or ("chưa có mẫu" if c.ok else c.why) }}</div>{% endif %}
+    </div>
+    <header>
+      {% set n = c.name.split(' · ', 1)[-1] %}<strong title="{{ n }}">{{ n[:1] | upper }}{{ n[1:] }}</strong>{% if c.current %}<mark>mặc định</mark>{% endif %}
+    </header>
+    <div class="sample-tip" data-tip="{{ c.note }}" tabindex="0"><small class="muted sample-note">{{ c.note }}</small></div>
+    <small class="muted sample-state">{% if c.url %}{{ c.state }}{% endif %}</small>
+    <footer>
+      {% if c.url and not c.current %}
+      <form method="post" action="/samples/use/{{ c.id }}"><button type="submit">Dùng làm mặc định</button></form>
+      {% endif %}
+      {% if c.ok and not c.queued %}
+      <form method="post" action="/samples/render/{{ c.id }}">{% if c.url %}<button type="submit" class="secondary outline redo" title="Dựng lại mẫu này" aria-label="Dựng lại">↻{% if c.current %} Dựng lại{% endif %}</button>{% else %}<button type="submit" class="secondary outline">Dựng mẫu</button>{% endif %}</form>
+      {% endif %}
+    </footer>
+  </article>
+  {% endfor %}
+</div>
+{% endfor %}
+</div>
+{% endblock %}

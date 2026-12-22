@@ -1,0 +1,107 @@
+{# Thân màn hình tổng. Mọi phần tử có data-open mở URL đó trong hộp thoại. #}
+<div class="todo-strip">
+  {% if z.todo %}<b>{{ z.todo }} việc chờ bạn</b>{% else %}<b>Không có việc nào chờ bạn</b>{% endif %}
+  {% set waiting_script = z.script | selectattr('ep.status', 'equalto', 'duyet_kich_ban') | list %}
+  {% set waiting_video = z.review | selectattr('ep.status', 'equalto', 'duyet_video') | list %}
+  {% if waiting_script %}<button class="pill" data-open="/episodes?stage=script" data-title="Kịch bản">{{ waiting_script|length }} kịch bản chờ duyệt</button>{% endif %}
+  {% if waiting_video %}<button class="pill" data-open="/episodes?stage=review" data-title="Duyệt video">{{ waiting_video|length }} video chờ duyệt</button>{% endif %}
+  {% if z.pcounts.chua_dang %}<button class="pill" data-open="/posts?f=chua_dang" data-title="Đăng bài">{{ z.pcounts.chua_dang }} video chưa đăng</button>{% endif %}
+  {% if z.errors %}<button class="pill pill-bad" data-open="/episodes?stage=error" data-title="Tập bị lỗi">{{ z.errors|length }} tập lỗi</button>{% endif %}
+</div>
+
+<div class="zones">
+  {# 1. Ý tưởng #}
+  <article class="zone z-ideas" data-zone="ideas" data-open="/ideas" data-title="Kho ý tưởng" tabindex="0">
+    <span class="dept" title="Tìm và chọn ý tưởng">Phòng Sáng tạo</span>
+    <header><span class="zi">💡</span><div><small>Bước 1</small><h3>Ý tưởng</h3></div><span class="znum">{{ z.idea_counts.chua_lam }}</span></header>
+    <p class="zsub">{{ z.idea_counts.chua_lam }} chưa làm · {{ z.idea_counts.dang_lam }} đang làm · {{ z.idea_counts.da_dang }} đã đăng</p>
+    <ul class="zlist">
+      {% for i in z.top_ideas %}<li draggable="true" data-drag="ideas" data-id="{{ i.id }}" data-to="script" title="Kéo sang Kịch bản để tạo video"><span class="grow">{{ i.title }}</span>{% if i.score %}<span class="muted">{{ '%.1f'|format(i.score) }}</span>{% endif %}</li>
+      {% else %}<li class="muted">Kho trống: thêm ý tưởng mới</li>{% endfor %}
+    </ul>
+    <footer>Chọn ý tưởng → Tạo video, hoặc kéo sang Kịch bản</footer>
+  </article>
+
+  {# 2. Kịch bản #}
+  <article class="zone z-script" data-zone="script" data-open="/episodes?stage=script" data-title="Kịch bản" tabindex="0">
+    <span class="dept" title="Claude viết kịch bản">Phòng Biên kịch</span>
+    <header><span class="zi">📝</span><div><small>Bước 2</small><h3>Kịch bản</h3></div><span class="znum">{{ z.script|length }}</span></header>
+    <p class="zsub">Claude viết, bạn duyệt trước khi đọc giọng</p>
+    <ul class="zlist">
+      {% for r in z.script[:6] %}
+      <li {% if r.ep.status == 'duyet_kich_ban' %}draggable="true" data-drag="script" data-id="{{ r.ep.id }}" data-to="render" title="Kéo sang Giọng & dựng để duyệt kịch bản" {% endif %}data-open="/episodes/{{ r.ep.id }}" data-title="{{ r.ep.title }}"><span class="grow">{{ r.ep.title }}</span><span class="badge b-{{ r.ep.status }}">{{ EP_STATUS[r.ep.status] }}</span></li>
+      {% else %}<li class="muted">Không có kịch bản nào đang làm</li>{% endfor %}
+    </ul>
+    <footer>Duyệt, sửa kịch bản, hoặc kéo kịch bản chờ duyệt sang Giọng &amp; dựng</footer>
+  </article>
+
+  {# 3. Giọng & dựng #}
+  <article class="zone z-render" data-zone="render" data-open="/episodes?stage=render" data-title="Giọng đọc & dựng video" tabindex="0">
+    <span class="dept" title="Đọc giọng và dựng video">Xưởng sản xuất</span>
+    <header><span class="zi">🎙️</span><div><small>Bước 3</small><h3>Giọng &amp; dựng</h3></div><span class="znum">{{ z.render|length }}</span></header>
+    <p class="zsub">Giọng {{ z.providers.voice }} · dựng bằng {{ z.providers.render }}</p>
+    <ul class="zlist">
+      {% for r in z.render[:6] %}
+      <li data-open="/episodes/{{ r.ep.id }}" data-title="{{ r.ep.title }}">
+        <span class="grow">{{ r.ep.title }}<br><small class="muted">{{ r.job.message if r.job else EP_STATUS[r.ep.status] }}</small></span>
+        {% if r.job %}<progress value="{{ r.job.progress }}" max="100" class="zbar"></progress>{% endif %}
+      </li>
+      {% else %}<li class="muted">Máy đang rảnh</li>{% endfor %}
+    </ul>
+    <footer>Máy tự chạy sau khi duyệt kịch bản</footer>
+  </article>
+
+  {# 4. Duyệt video #}
+  <article class="zone z-review" data-zone="review" data-open="/episodes?stage=review" data-title="Duyệt video" tabindex="0">
+    <span class="dept" title="Bạn xem và duyệt video">Phòng Kiểm duyệt</span>
+    <header><span class="zi">🎬</span><div><small>Bước 4</small><h3>Duyệt video</h3></div><span class="znum">{{ z.review|length }}</span></header>
+    <p class="zsub">Xem bản dựng, góp ý, dựng lại hoặc duyệt</p>
+    <ul class="zlist">
+      {% for r in z.review[:6] %}
+      <li {% if r.ep.status == 'duyet_video' %}draggable="true" data-drag="review" data-id="{{ r.ep.id }}" data-to="publish" title="Kéo sang Đăng bài để duyệt video" {% endif %}data-open="/episodes/{{ r.ep.id }}" data-title="{{ r.ep.title }}"><span class="grow">{{ r.ep.title }}</span><span class="badge b-{{ r.ep.status }}">{{ EP_STATUS[r.ep.status] }}</span></li>
+      {% else %}<li class="muted">Không có video chờ duyệt</li>{% endfor %}
+    </ul>
+    <footer>Duyệt (hoặc kéo sang Đăng bài) → Claude soạn bài đăng</footer>
+  </article>
+
+  {# 5. Đăng bài #}
+  <article class="zone z-publish" data-zone="publish" data-open="/posts" data-title="Đăng bài" tabindex="0">
+    <span class="dept" title="Đăng và hẹn giờ lên YouTube">Phòng Phát hành</span>
+    <header><span class="zi">🚀</span><div><small>Bước 5</small><h3>Đăng bài</h3></div><span class="znum">{{ z.pcounts.chua_dang }}</span></header>
+    <p class="zsub">{{ z.pcounts.chua_dang }} chưa đăng · {{ z.pcounts.da_hen_gio }} hẹn giờ · {{ z.pcounts.da_dang }} đã đăng
+      {% if z.auto %}· <span class="ok">tự đăng {{ z.slots|join(', ') }}</span>{% endif %}</p>
+    <ul class="zlist">
+      {% for u in z.upcoming %}<li><span class="grow">{{ u.title }}</span><span class="badge b-da_hen_gio">{{ u.at.strftime('%H:%M %d/%m') }}</span></li>{% endfor %}
+      {% for r in z.unposted %}
+      <li {% if r.key == 'chua_dang' %}draggable="true" data-drag="publish" data-id="{{ r.ep.id }}" data-to="channel" title="Kéo sang Kênh để hẹn giờ đăng" {% endif %}data-open="/posts?f={{ r.key }}" data-title="Đăng bài"><span class="grow">{{ r.post.title or r.ep.title }}</span><span class="badge b-{{ r.key }}">{{ 'Lỗi' if r.key == 'loi' else 'Chưa đăng' }}</span></li>
+      {% endfor %}
+      {% if not z.upcoming and not z.unposted %}<li class="muted">Không có video chờ đăng</li>{% endif %}
+    </ul>
+    <footer>Hẹn giờ: kéo video chưa đăng sang Kênh</footer>
+  </article>
+
+  {# 6. Kênh #}
+  <article class="zone z-channel" data-zone="channel" data-open="/posts?f=da_dang" data-title="Video đã đăng" tabindex="0">
+    <span class="dept" title="Theo dõi kênh">Phòng Phân tích</span>
+    <header><span class="zi">📊</span><div><small>Kết quả</small><h3>Kênh</h3></div><span class="znum">{{ z.posted_count }}</span></header>
+    {% if z.yt_ok %}
+      <p class="zsub">{{ z.channel.title or 'Đã kết nối YouTube' }}</p>
+      <div class="zstats">
+        <div><b>{{ z.posted_count }}</b><small>video đã đăng</small></div>
+        <div><b>{{ '{:,}'.format(z.views).replace(',', '.') }}</b><small>lượt xem</small></div>
+      </div>
+      <footer>Lượt xem cập nhật khi bấm Đồng bộ với kênh</footer>
+    {% else %}
+      <p class="zsub bad">Chưa kết nối YouTube</p>
+      <footer data-open="/settings" data-title="Cài đặt">Mở Cài đặt để kết nối →</footer>
+    {% endif %}
+  </article>
+</div>
+
+{# Cài đặt: dải nhỏ cuối trang #}
+<button class="zone-settings" data-open="/settings" data-title="Cài đặt">
+  ⚙️ Cài đặt · kịch bản {{ z.providers.script }} · giọng {{ z.providers.voice }} · dựng {{ z.providers.render }}
+  · tự đăng {{ 'bật' if z.auto else 'tắt' }}
+</button>
+
+<div id="zone-toast" role="status" hidden></div>

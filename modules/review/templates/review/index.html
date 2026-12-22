@@ -1,0 +1,14 @@
+{% extends layout %}
+{% block title %}Đang làm & duyệt · Xưởng video{% endblock %}
+{% block content %}
+<h1>Đang làm &amp; duyệt</h1>
+<p class="muted">Tự cập nhật mỗi 3 giây. Các tập dừng ở "Chờ duyệt" cho đến khi bạn bấm duyệt.</p>
+<div class="overflow-auto">
+<table class="striped">
+  <thead><tr><th>#</th><th>Tập</th><th>Trạng thái</th><th>Tiến độ</th><th>Công cụ</th><th></th></tr></thead>
+  <tbody hx-get="/episodes/rows?stage={{ stage }}" hx-trigger="every 3s" hx-swap="innerHTML">
+    {% include "review/_rows.html" %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
