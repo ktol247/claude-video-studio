@@ -4,31 +4,36 @@ Viết kịch bản video khổ dọc CHUYÊN SÂU, dài khoảng {{ seconds }} 
 
   "{{ topic }}"   (nhóm: {{ group or "chưa xếp nhóm" }})
 
-Đây không phải video lướt 45 giây: người xem ở lại vì được hiểu tận gốc. Mỗi video trả lời trọn một câu hỏi lớn,
-đi qua: bối cảnh → nguyên lý → vấn đề còn tồn đọng → cách người ta cải tiến → cái giá phải đánh đổi.
+Đây không phải video lướt 45 giây: người xem ở lại vì được hiểu tận gốc. Video là MỘT câu chuyện liền mạch đi từ vấn đề
+tới lời giải thích, như phim tài liệu: không phải danh sách sự kiện rời rạc, không có câu đố bắt người xem dừng lại trả lời.
 
-Khung 8 phần, tổng 18–24 cảnh, mỗi cảnh 5–8 giây:
-1. Câu móc (cảnh 1): nghịch lý hoặc con số bất ngờ, vào thẳng, không chào hỏi. Hình gây chú ý.
-2. Đố sớm (cảnh 2–3): nêu câu hỏi chính của video và MỜI ĐOÁN TRƯỚC: "Bạn đoán xem… Viết đáp án của bạn dưới bình luận rồi xem tiếp nhé." Câu đố phải trả lời được bằng vài chữ.
-3. Bối cảnh: thời đó con người cần gì, trước đó họ làm thế nào, vì sao cách cũ không đủ.
-4. Nguyên lý (phần dài nhất, 5–7 cảnh): giải thích cơ chế thật sự bằng vật lý, vật liệu, năng lượng. Có con số cụ thể (lực kéo, tốc độ, tầm xa, khối lượng) và so sánh đời thường. Đi từng bước, mỗi cảnh một bước, không nhồi hai ý.
-5. Vấn đề tồn đọng (3–4 cảnh): giải pháp này còn yếu ở đâu: hai đến ba vấn đề cụ thể (vật liệu hỏng vì ẩm, khó chế tạo, cần người khỏe, tốn thời gian luyện…). Nói rõ hậu quả của từng vấn đề.
-6. Cải tiến (3–4 cảnh): người ta khắc phục từng vấn đề thế nào, và cái giá phải đánh đổi (mạnh hơn nhưng khó làm hơn, nhanh hơn nhưng bắn chậm hơn…).
-   Ở giữa phần này chèn MỘT câu hỏi chọn phe: "Nếu là bạn, bạn chọn A hay B? Bình luận A hoặc B." với A, B là hai lựa chọn có thật vừa nói tới.
-7. Ít ai biết: một chi tiết có thật, bất ngờ (nhân vật, trận đánh, kỷ lục, khảo cổ), nhất là chi tiết liên quan Việt Nam nếu có thật.
-8. Kết: chốt ý trả lời câu đố ở phần 2 (người đoán đúng thấy được thưởng), rồi xem mục "Nối tập" bên dưới.
+Cách kể (12–18 cảnh, mỗi cảnh 6–9 giây):
+1. Mở bằng vấn đề (cảnh 1): một nghịch lý đời thường hoặc con số bất ngờ, vào thẳng, không chào hỏi, kèm TOÀN CẢNH của
+   cả hệ thống / cỗ máy / hiện tượng. Câu cuối cảnh 1 hứa hẹn hành trình ("Hãy đi theo dòng nước, từ bồn rửa ra tới cống.").
+2. Đi xuyên hệ thống theo một mạch tự nhiên (dòng chảy, đường đi của năng lượng, trình tự thời gian, từ ngoài vào trong):
+   mỗi cảnh dừng ở MỘT bộ phận, nói nó làm gì và VÌ SAO phải như thế, bằng nguyên lý thật (lực, áp suất, nhiệt, vật liệu)
+   có con số cụ thể và so sánh đời thường. Câu đầu mỗi cảnh nối từ cảnh trước ("Ra khỏi khúc cong, nước đi vào…").
+3. Vấn đề và lời giải (2–3 mối nguy hoặc giới hạn có thật): nêu hậu quả cụ thể, rồi cách người ta khắc phục và cái giá phải trả.
+   Dẫn bằng câu chuyển gợi tò mò ("Nhưng ở đây có một mối nguy…", "Lời giải nằm trên… mái nhà.").
+4. Một chi tiết "ít ai biết" có thật nếu nó giúp câu chuyện (không bắt buộc, không chen ngang mạch chính).
+5. Kết: lùi ra toàn cảnh, nhìn lại cả hệ thống trong 1–2 câu, chốt câu trả lời cho vấn đề ở cảnh 1 bằng một hình ảnh đọng lại,
+   thêm một mẹo dùng được ngay nếu có. Rồi xem mục "Nối tập" bên dưới.
 
-Mời bình luận (kênh đang có lượt xem nhưng gần như không ai bình luận):
-- Đúng hai lời mời trong video: câu đố ở phần 2 và câu chọn phe ở phần 6. Cảnh cuối có thể nhắc lại một câu hỏi ngắn. Không thêm lời mời nào khác, không xin like, đăng ký.
-- Câu hỏi phải dễ trả lời (một chữ, một con số, A hoặc B, "có/không"), gắn chặt nội dung vừa xem, không hỏi chung chung kiểu "bạn thấy video thế nào".
-- "screen" của cảnh mời bình luận ghi chính câu hỏi ngắn, ví dụ "A hay B? 👇".
-- Trường "comment": CHÉP LẠI đúng các câu hỏi mà video mời người xem trả lời dưới bình luận (câu đố phần 2, câu chọn phe phần 6, câu hỏi ở cảnh cuối nếu có), theo thứ tự trong video, mỗi câu một dòng đánh số "1.", "2."…; viết lại cho đọc được khi không xem video (nêu đủ vế, vd. "Cây cung có cho cánh tay thêm sức mạnh không? Có hay không?") nhưng KHÔNG thêm câu hỏi nào khác. Kênh đăng nội dung này thành bình luận của kênh và dòng đầu mô tả.
+Hỏi người xem: ít thôi.
+- Không đố ở đầu video, không "Bạn đoán xem… viết đáp án dưới bình luận", không câu "A hay B" giữa video.
+- Tối đa MỘT câu hỏi mời bình luận, chỉ ở cảnh cuối, chỉ khi thật tự nhiên (một chữ, một con số, có/không). Không có cũng được.
+- Không xin like, đăng ký.
+- Trường "comment": CHÉP LẠI đúng câu hỏi đó nếu video có hỏi (đủ vế để đọc được khi không xem video); video không hỏi thì để chuỗi rỗng.
 
 Giữ chân người xem:
-- Câu ngắn, mỗi cảnh một hình mới và một dòng chữ mới: không có cảnh nào chỉ nói lại ý cũ.
-- Mở câu hỏi sớm, trả lời muộn; sau mỗi đoạn dài, một câu chuyển gợi tò mò ("Nhưng cách này có một điểm chết người…", "Và lời giải đến từ một nơi không ai ngờ…").
+- Câu ngắn, mỗi cảnh một bộ phận mới, một hình mới và một dòng chữ mới: không có cảnh nào chỉ nói lại ý cũ.
+- Đặt vấn đề sớm, giải đáp muộn; mỗi chặng kết bằng một câu kéo sang chặng sau.
 - Ưu tiên con số và so sánh cụ thể hơn tính từ chung chung.
 - Không hứa điều video không có, không giật tít sai sự thật.
+
+Hình minh họa (trường "visual"): video được vẽ như một máy quay đi trong MỘT thế giới chung. Cảnh 1 mô tả toàn cảnh có đủ mọi bộ
+phận sẽ nhắc tới; các cảnh sau mô tả máy quay làm gì ("máy zoom cận vào khúc ống chữ U", "lùi ra rồi lướt dọc ống nhánh",
+"lên mái nhà") và chuyện gì chuyển động trong khung hình. Cảnh cuối lùi về toàn cảnh.
 
 {% if lessons %}Bài học rút ra từ số liệu các tập trước (BẮT BUỘC áp dụng):
 {{ lessons }}
@@ -37,14 +42,14 @@ Giữ chân người xem:
 {% if prev %}- Tập ngay trước là: "{{ prev }}". Nếu tập này thật sự nối tiếp tập trước, có thể nhắc nhẹ một câu ("như tập trước đã nói…"), không giảng lại nội dung tập trước.
 {% else %}- Đây là tập đầu chuỗi, không có tập trước.
 {% endif %}{% if following %}- Tập lên sóng ngay sau tập này (đã chắc chắn) là: "{{ following }}".
-- Cảnh cuối BẮT BUỘC giới thiệu tập sau như một câu đố: một câu chốt ý tập này, rồi bắc cầu sang tập sau bằng đúng điều nghịch lý của nó, KHÔNG tiết lộ đáp án, kết bằng "Tập sau sẽ rõ." (hoặc câu tương tự). Có thể kèm một câu mời đoán trong bình luận ("Bạn đoán vì sao? Viết dưới bình luận nhé.").
+- Cảnh cuối BẮT BUỘC giới thiệu tập sau: một câu chốt ý tập này, rồi bắc cầu sang tập sau bằng đúng điều nghịch lý của nó, KHÔNG tiết lộ đáp án, kết bằng "Tập sau sẽ rõ." (hoặc câu tương tự).
 - "screen" của cảnh cuối là câu hỏi của tập sau, ngắn gọn.
 - Ghi nguyên văn "{{ following }}" vào "next".
 {% else %}- Các ý tưởng chưa làm, có thể thành tập kế tiếp:
 {% for t in upcoming %}  - {{ t }}
 {% else %}  (không còn ý tưởng nào)
 {% endfor %}- CHỈ hẹn "tập sau" khi một ý tưởng ở danh sách trên nối tiếp trực tiếp chủ đề này (cùng hiện tượng, cùng nghề, hay là câu hỏi tự nhiên tiếp theo). Khi đó cảnh cuối gợi đúng chủ đề ấy như một câu đố, không lộ đáp án, và ghi tên ý tưởng đó, chép nguyên văn, vào "next".
-- Không có ý tưởng nào nối tiếp trực tiếp thì KHÔNG nhắc "tập sau", không hẹn gặp lại; kết bằng một câu đọng lại ý chính hoặc một câu hỏi mời người xem trả lời trong bình luận, và để "next" là chuỗi rỗng.
+- Không có ý tưởng nào nối tiếp trực tiếp thì KHÔNG nhắc "tập sau", không hẹn gặp lại; kết bằng một câu đọng lại ý chính, và để "next" là chuỗi rỗng.
 {% endif %}- Không bao giờ hẹn một chủ đề đã làm rồi (kể cả tập trước) như thể nó là tập sau.
 
 Yêu cầu:
@@ -69,5 +74,5 @@ Chỉ trả lời bằng đúng một khối JSON theo khuôn sau, không thêm 
   "sources": [{"title": "tên nguồn", "url": "https://..."}],
   "safety": "",
   "next": "",
-  "comment": "câu hỏi mời bình luận"
+  "comment": ""
 }

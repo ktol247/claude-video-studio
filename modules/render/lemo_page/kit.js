@@ -58,16 +58,17 @@
       font: opt.font || '"Be Vietnam Pro", Arial, sans-serif',
     };
     const hand = S.hand;
+    let zoom = 1;                                          // độ phóng của camera đang dùng (K.view): nét, độ rung giữ cỡ trên màn hình
     K.p = (a, b) => seg(K.u, a, b);                       // tiến độ 0→1 giữa giây a và b của cảnh
     K.pop = (t0, dur = .45) => back(seg(K.u, t0, t0 + dur));   // hệ số phóng to khi một vật "bật" ra
 
     const wob = (x, y, i, seed) => hand
-      ? [x + (vnoise(i * .045 + seed) - .5) * 6, y + (vnoise(i * .045 + seed + 37.1) - .5) * 6]
+      ? [x + (vnoise(i * .045 + seed) - .5) * 6 / zoom, y + (vnoise(i * .045 + seed + 37.1) - .5) * 6 / zoom]
       : [x, y];
 
     function setStroke(o) {
       ctx.strokeStyle = o.color || K.ink;
-      ctx.lineWidth = o.width || S.width;
+      ctx.lineWidth = o.width || S.width / zoom;
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       if (S.glow) { ctx.shadowColor = o.color || K.ink; ctx.shadowBlur = 18; }
     }
@@ -77,8 +78,8 @@
       for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
       ctx.save();
       ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.clip();
-      ctx.strokeStyle = K.ink; ctx.globalAlpha *= .32; ctx.lineWidth = 1.6;
-      const h = y1 - y0, step = 8;
+      ctx.strokeStyle = K.ink; ctx.globalAlpha *= .32; ctx.lineWidth = 1.6 / zoom;
+      const h = y1 - y0, step = 8 / zoom;
       ctx.beginPath();
       for (let x = x0 - h; x < x1; x += step) { const j = (hash(x * .37 + seed) - .5) * 2; ctx.moveTo(x + j, y1); ctx.lineTo(x + h + j, y0); }
       ctx.stroke(); ctx.restore();
@@ -237,6 +238,39 @@
       ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale); fn(); ctx.restore();
     };
     K.fade = (t0, t1 = t0 + .4) => seg(K.u, t0, t1);
+
+    // ——— camera: một "bản đồ" (thế giới) chung, máy quay lia / phóng tới từng phần ———
+    // K.cam([[giây, x, y, zoom], …]): vị trí máy quay lúc này; (x, y) là điểm của thế giới nằm giữa ô hình, zoom 1 = thấy W×H.
+    // Giữa hai mốc: chuyển động mượt (eio), zoom đổi theo tỉ lệ nên phóng to nhìn đều tay.
+    K.cam = (keys) => {
+      if (!keys || !keys.length) return { x: K.W / 2, y: K.H / 2, z: 1 };
+      let a = keys[0], b = keys[0];                         // trước mốc đầu: đứng ở mốc đầu; sau mốc cuối: đứng ở mốc cuối
+      for (let i = 0; i < keys.length; i++) if (keys[i][0] <= K.u) { a = keys[i]; b = keys[i + 1] || keys[i]; }
+      const t = b === a ? 0 : eio(clamp((K.u - a[0]) / Math.max(.01, b[0] - a[0])));
+      return { x: lerp(a[1], b[1], t), y: lerp(a[2], b[2], t), z: Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), t)) };
+    };
+    // K.view(cam, () => {…}): vẽ thế giới qua máy quay. Bên trong, nét mặc định và độ rung tay giữ cỡ trên màn hình;
+    // o.width truyền vào tính theo đơn vị thế giới (vật to ra khi phóng, như ống nước, bức tường).
+    K.view = (cam, fn) => {
+      ctx.save(); ctx.translate(K.W / 2, K.H / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
+      const old = zoom; zoom = cam.z;
+      try { fn(cam.z); } finally { zoom = old; ctx.restore(); }
+    };
+    // K.at(cam, x, y): điểm thế giới (x, y) nằm ở đâu trên ô hình; dùng để đặt nhãn chữ cỡ cố định ngoài K.view.
+    K.at = (cam, x, y) => [(x - cam.x) * cam.z + K.W / 2, (y - cam.y) * cam.z + K.H / 2];
+    // K.label(chữ, x, y, {alpha, size}): nhãn có nền giấy, tự né mép ô hình.
+    K.label = (str, x, y, o = {}) => {
+      const a = o.alpha === undefined ? 1 : o.alpha;
+      if (a <= 0) return;
+      ctx.save(); ctx.globalAlpha *= Math.min(1, a);
+      ctx.font = `700 ${o.size || 34}px ${K.font}`;
+      const w = ctx.measureText(String(str)).width + 28, h = (o.size || 34) * 1.3;
+      x = clamp(x, w / 2 + 30, K.W - 30 - w / 2); y = clamp(y, h / 2 + 30, K.H - 30 - h / 2);
+      ctx.fillStyle = K.bg; ctx.globalAlpha *= .9; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.globalAlpha /= .9;
+      ctx.strokeStyle = K.ink; ctx.lineWidth = 2; ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+      ctx.fillStyle = K.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(str), x, y + 1);
+      ctx.restore();
+    };
     return K;
   }
 
