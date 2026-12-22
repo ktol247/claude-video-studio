@@ -105,7 +105,7 @@
   </a>
 
   <div class="vinfo">
-    {% if r.ep_no %}<span class="badge">Tập {{ r.ep_no }}</span> {% endif %}<a href="/episodes/{{ ep.id }}" class="vtitle">{{ p.title or ep.title }}</a>
+    <span class="badge epid" title="Mã tập trong app">#{{ ep.id }}</span> {% if r.ep_no %}<span class="badge">Tập {{ r.ep_no }}</span> {% endif %}<a href="/episodes/{{ ep.id }}" class="vtitle">{{ p.title or ep.title }}</a>
     <div class="row small">
       <span class="badge b-{{ r.key }}">{{ LABEL[r.key] }}{% if p.status == 'da_xuat' %} · đã xuất gói{% endif %}</span>
       {% if r.key == 'da_hen_gio' and p.publish_at %}<span>lên sóng <b>{{ p.publish_at.strftime('%H:%M %d/%m') }}</b></span>{% endif %}

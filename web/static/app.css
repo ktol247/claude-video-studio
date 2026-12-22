@@ -302,3 +302,4 @@ details[open] .tog .when-open { display: inline; }
 .filters.chips a[aria-current] small { color: #e6f2ff; }
 .chip-sep { flex-basis: 100%; height: 1px; background: var(--pico-muted-border-color); margin: .2rem 0; }
 @media (max-width: 900px) { .lib { grid-template-columns: minmax(0, 1fr); } .post-tools { position: static; max-height: none; } }
+.badge.epid { background: transparent; border: 1px solid var(--pico-muted-border-color); color: var(--pico-muted-color); font-variant-numeric: tabular-nums; }
