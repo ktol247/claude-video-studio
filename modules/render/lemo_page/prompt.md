@@ -16,7 +16,9 @@ minh họa ĐỘNG cho từng cảnh dưới đây, giúp người xem hiểu ng
 
 Thời gian: `K.u` = số giây kể từ đầu cảnh, `K.d` = độ dài cảnh (giây). `K.p(a, b)` = tiến độ 0→1 giữa giây a và b.
 `K.pop(t0)` = hệ số phóng 0→1 có nảy nhẹ, bắt đầu ở giây t0. `K.fade(t0, t1)` = 0→1. Hàm dễ: `K.eo, K.eio, K.ss, K.back`, `K.lerp(a, b, t)`, `K.clamp`.
-Màu: `K.ink` (nét chính), `K.second` (màu thứ hai: nước, quá trình), `K.accent` (điểm nhấn: lửa, điều quan trọng), `K.soft` (nền nhạt), `K.bg` (màu giấy).
+Màu: `K.ink` (nét chính), `K.second` (màu thứ hai: quá trình, vật thể), `K.accent` (điểm nhấn: lửa, điều quan trọng), `K.soft` (nền nhạt), `K.bg` (màu giấy).
+Nước: nước sạch, nước trong, nước máy LUÔN tô `K.water` (xanh trong, có thể `alpha` .7–.9 cho cảm giác trong); nước bẩn, nước thải, cặn, nước cống tô `K.dirty` (nâu đục).
+Không tô nước sạch bằng `K.second` hay màu nâu: người xem phải phân biệt được nước sạch và nước bẩn chỉ nhìn màu.
 Mọi hàm vẽ nhận `o = {color, width, fill, progress, alpha}`; `progress` 0→1 làm nét **vẽ dần ra**.
 
 - `K.line([[x, y], …], o)`, `K.shape([[x, y], …], o)` (khép kín), `K.smooth([[x, y], …], o)` (khép kín, bo tròn)

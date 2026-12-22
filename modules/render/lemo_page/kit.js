@@ -20,29 +20,29 @@
   //   bgKind: kiểu nền · overlay: lớp chất liệu phủ toàn khung · track/title/sub*: màu thanh tiến độ, tiêu đề, phụ đề
   const STYLES = {
     // Hoạt hình phẳng: khối màu tươi, thẻ trắng trên nền xanh ngọc
-    flat: { bg: '#DDF3EE', paper: '#ffffff', ink: '#1D2B3A', second: '#0E7C86', accent: '#FF8A3D', soft: '#CDEBE4', width: 6, hand: false,
+    flat: { water: '#2f9fd8', dirty: '#8a6a3a', bg: '#DDF3EE', paper: '#ffffff', ink: '#1D2B3A', second: '#0E7C86', accent: '#FF8A3D', soft: '#CDEBE4', width: 6, hand: false,
       card: 'card', bgKind: 'flat', track: 'rgba(14,124,134,.18)', title: '#0E7C86', subBg: '#1D2B3A', subFg: '#ffffff' },
     // Bảng trắng: nét bút dạ run tay trên bảng trắng bóng
-    whiteboard: { bg: '#fbfaf6', paper: '#fbfaf6', ink: '#23262c', second: '#2a5cb3', accent: '#d97757', soft: '#e7e3da', width: 7, hand: true,
+    whiteboard: { water: '#3a86d1', dirty: '#8a6a3a', bg: '#fbfaf6', paper: '#fbfaf6', ink: '#23262c', second: '#2a5cb3', accent: '#d97757', soft: '#e7e3da', width: 7, hand: true,
       card: 'none', bgKind: 'whiteboard', track: 'rgba(35,38,44,.12)', title: '#23262c', subBg: 'rgba(255,255,255,.92)', subFg: '#23262c',
       subBorder: 'rgba(35,38,44,.18)', underline: true },
     // Bảng phấn (lemo-opuscar/styles/chalkboard): bảng đá xanh đen #0f1c15, phấn trắng, phấn cam, phấn vàng nhạt
-    chalkboard: { bg: '#0f1c15', paper: '#14241b', ink: '#f2efe6', second: '#f3dd8e', accent: '#f39046', soft: 'rgba(242,239,230,.16)', width: 7, hand: true, chalk: true,
+    chalkboard: { water: '#8fd3ff', dirty: '#c9a46a', bg: '#0f1c15', paper: '#14241b', ink: '#f2efe6', second: '#f3dd8e', accent: '#f39046', soft: 'rgba(242,239,230,.16)', width: 7, hand: true, chalk: true,
       card: 'none', bgKind: 'chalk', overlay: 'dust', track: 'rgba(242,239,230,.14)', title: '#f3dd8e', subBg: 'rgba(0,0,0,.38)', subFg: '#f2efe6',
       subBorder: 'rgba(242,239,230,.25)', underline: true, safetyBg: 'rgba(243,144,70,.22)', safetyFg: '#ffd2b0' },
     // Bản vẽ kỹ thuật (lemo-opuscar/styles/blueprint): giấy xanh #18336B→#2A58A6, nét trắng xanh #E7F0F9, dấu đỏ #C23B2E
-    blueprint: { bg: '#1f4589', paper: 'rgba(255,255,255,.04)', ink: '#E7F0F9', second: '#a9cdf5', accent: '#ff6b57', soft: 'rgba(231,240,249,.14)', width: 4, hand: false,
+    blueprint: { water: '#bfe6ff', dirty: '#e0b77a', bg: '#1f4589', paper: 'rgba(255,255,255,.04)', ink: '#E7F0F9', second: '#a9cdf5', accent: '#ff6b57', soft: 'rgba(231,240,249,.14)', width: 4, hand: false,
       card: 'plate', bgKind: 'blueprint', track: 'rgba(231,240,249,.18)', title: '#E7F0F9', subBg: 'rgba(13,17,22,.55)', subFg: '#E7F0F9',
       subBorder: 'rgba(231,240,249,.4)', safetyBg: 'rgba(194,59,46,.35)', safetyFg: '#ffe3de' },
     // Đèn neon (lemo-opuscar/styles/neon-tubes): bảng xanh đêm #0a1626, ống argon xanh, hồng neon, nét phát sáng
-    neon: { bg: '#0a1626', paper: 'rgba(10,22,38,.6)', ink: '#eaf7ff', second: '#4fc3ff', accent: '#ff4fa3', soft: 'rgba(79,195,255,.14)', width: 6, hand: false, glow: true,
+    neon: { water: '#4fc3ff', dirty: '#c98a3a', bg: '#0a1626', paper: 'rgba(10,22,38,.6)', ink: '#eaf7ff', second: '#4fc3ff', accent: '#ff4fa3', soft: 'rgba(79,195,255,.14)', width: 6, hand: false, glow: true,
       card: 'none', bgKind: 'neon', track: 'rgba(79,195,255,.16)', title: '#4fc3ff', subBg: 'rgba(0,0,0,.5)', subFg: '#eaf7ff',
       subBorder: 'rgba(255,79,163,.6)', safetyBg: 'rgba(255,79,163,.18)', safetyFg: '#ffc4e1' },
     // In risograph (lemo-opuscar/styles/risograph): giấy #F6F1E6, mực xanh Riso #0078BF, hồng huỳnh quang #FF48B0, vàng #FFE800, lưới chấm
-    risograph: { bg: '#F6F1E6', paper: '#FBF7EE', ink: '#23306b', second: '#0078BF', accent: '#FF48B0', soft: '#FFEB6E', width: 6, hand: false,
+    risograph: { water: '#0078BF', dirty: '#8a6a3a', bg: '#F6F1E6', paper: '#FBF7EE', ink: '#23306b', second: '#0078BF', accent: '#FF48B0', soft: '#FFEB6E', width: 6, hand: false,
       card: 'flatcard', bgKind: 'riso', overlay: 'halftone', track: 'rgba(0,120,191,.18)', title: '#0078BF', subBg: '#0078BF', subFg: '#FBF7EE' },
     // Tranh khắc trên giấy cổ (lemo-opuscar/styles/engraving): giấy #f1e8d2, khung bản in #e8ddc2, mực nâu đen, tô bằng nét gạch
-    engraving: { bg: '#f1e8d2', paper: '#e8ddc2', ink: '#2b1d12', second: '#6e4423', accent: '#a8322a', soft: '#dccaa0', width: 4, hand: true, hatch: true,
+    engraving: { water: '#4a8db8', dirty: '#8a6a3a', bg: '#f1e8d2', paper: '#e8ddc2', ink: '#2b1d12', second: '#6e4423', accent: '#a8322a', soft: '#dccaa0', width: 4, hand: true, hatch: true,
       card: 'plate', bgKind: 'paper', overlay: 'paper', track: 'rgba(43,29,18,.14)', title: '#2b1d12', subBg: 'rgba(43,29,18,.88)', subFg: '#f1e8d2',
       safetyBg: 'rgba(168,50,42,.14)', safetyFg: '#7a1f18' },
   };
@@ -53,6 +53,7 @@
     const K = {
       ctx, style, W: opt.W || 900, H: opt.H || 560, u: 0, d: 1,
       bg: S.paper, ink: S.ink, second: S.second, accent: S.accent, soft: S.soft,
+      water: S.water || S.second, dirty: S.dirty || '#8a6a3a',   // nước sạch (xanh trong) và nước bẩn, nước thải (nâu đục)
       clamp, lerp, seg, eo, eio, ss, back, hash, vnoise, TAU,
       font: opt.font || '"Be Vietnam Pro", Arial, sans-serif',
     };
