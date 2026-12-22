@@ -262,3 +262,16 @@ details[open] .tog .when-open { display: inline; }
 .sdays label { display: flex; align-items: center; gap: .4rem; width: 100%; cursor: pointer; }
 .sdays label input { margin: 0; }
 #youtube form button { width: auto; }
+
+/* Trang duyệt video: góp ý và dựng lại thẳng hàng, cùng chiều cao */
+.fb-form { display: grid; grid-template-columns: 6rem auto minmax(0, 1fr); gap: .6rem; margin-bottom: 1rem; }
+.fb-form > * { margin: 0; height: 2.9rem; }
+.fb-form button[type="submit"] { grid-column: 1 / -1; }
+.rr-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .8rem 1rem; align-items: center; margin: 0; }
+.rr-form > * { margin: 0; }
+.rr-pick { grid-column: 1 / -1; margin: 0; }
+.rr-pick select { margin: .35rem 0 0; }
+.rr-voice { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.rr-voice input { margin: 0; }
+.rr-form button { width: auto; min-width: 11rem; }
+.rr-approve { margin: 1rem 0 0; } .rr-approve button { width: 100%; margin: 0; }

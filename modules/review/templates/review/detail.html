@@ -26,10 +26,10 @@
     {% endif %}
 
     <h3>Góp ý theo mốc thời gian</h3>
-    <form method="post" action="/episodes/{{ ep.id }}/feedback" class="row">
-      <input type="text" name="at" id="at" placeholder="giây" style="max-width:6rem" aria-label="Mốc thời gian (giây)">
+    <form method="post" action="/episodes/{{ ep.id }}/feedback" class="fb-form">
+      <input type="text" name="at" id="at" placeholder="giây" aria-label="Mốc thời gian (giây)">
       <button type="button" class="outline" onclick="document.getElementById('at').value=(document.getElementById('player')?.currentTime||0).toFixed(1)">Lấy giây đang xem</button>
-      <input type="text" name="text" class="grow" placeholder="Ví dụ: chữ nhỏ quá, đọc sai tên…" required aria-label="Góp ý">
+      <input type="text" name="text" placeholder="Ví dụ: chữ nhỏ quá, đọc sai tên…" required aria-label="Góp ý">
       <button type="submit">Ghi</button>
     </form>
     {% for f in feedback %}
@@ -41,17 +41,17 @@
     {% endfor %}
 
     <div class="card" style="margin-top:1rem">
-      <form method="post" action="/episodes/{{ ep.id }}/rerender" class="row">
-        <label class="grow">Dựng lại bằng
+      <form method="post" action="/episodes/{{ ep.id }}/rerender" class="rr-form">
+        <label class="rr-pick">Dựng lại bằng
           <select name="renderer">
             {% for o in render_opts %}<option value="{{ o.id }}" {% if o.id == current_renderer %}selected{% endif %} {% if not o.ok %}disabled{% endif %}>{{ o.name }}{% if not o.ok %} — {{ o.why }}{% endif %}</option>{% endfor %}
           </select>
         </label>
-        <label><input type="checkbox" name="revoice" value="1"> Đọc lại giọng</label>
+        <label class="rr-voice"><input type="checkbox" name="revoice" value="1"> Đọc lại giọng</label>
         <button type="submit" class="secondary">↻ Dựng lại</button>
       </form>
       {% if ep.status == 'duyet_video' %}
-      <form method="post" action="/episodes/{{ ep.id }}/approve-video"><button type="submit">✓ Duyệt video, soạn bài đăng</button></form>
+      <form method="post" action="/episodes/{{ ep.id }}/approve-video" class="rr-approve"><button type="submit">✓ Duyệt video, soạn bài đăng</button></form>
       {% endif %}
     </div>
   </div>
