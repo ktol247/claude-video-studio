@@ -1,7 +1,10 @@
 from fastapi import APIRouter, Form, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from core import registry
+from core.db import session
+from core.models import Idea
+from sqlmodel import select
 from modules.ideas import service
 from web.ui import page
 
@@ -40,3 +43,18 @@ async def create_videos(request: Request):
     choices = {m: form.get(m, "") for m in ("script", "voice", "render")}
     service.create_episodes(ids, choices)
     return RedirectResponse("/episodes", status_code=303)
+
+
+@router.post("/api/videos")
+def api_create_video(topic: str = Form(...), group: str = Form("")):
+    """Tạo video từ một câu chủ đề (Claude gọi khi người dùng chat "tạo video về …"): thêm ý tưởng rồi bắt đầu viết kịch bản."""
+    topic = topic.strip()
+    if not topic:
+        return JSONResponse({"ok": False, "msg": "Chưa có chủ đề"}, status_code=400)
+    service.add(topic, group)
+    with session() as s:
+        idea = s.exec(select(Idea).where(Idea.title == topic)).first()
+    if idea.status != "chua_lam":
+        return JSONResponse({"ok": False, "msg": "Chủ đề này đã có video", "idea_id": idea.id}, status_code=409)
+    eid = service.create_episodes([idea.id], {})[0]
+    return {"ok": True, "idea_id": idea.id, "episode_id": eid, "msg": "Claude đang viết kịch bản"}

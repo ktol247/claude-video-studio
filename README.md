@@ -70,6 +70,33 @@ Xong là kênh tự chạy: video được duyệt sẽ tự đăng theo giờ b
 
 ## Làm video
 
+### Cách 1: chat với Claude (dễ nhất)
+
+Mở PowerShell / Terminal, vào thư mục app rồi gọi Claude:
+
+```sh
+cd claude-video-studio
+claude
+```
+
+Rồi cứ nói chuyện bình thường bằng tiếng Việt, ví dụ:
+
+> **Bạn:** Tạo video chủ đề vì sao bầu trời màu xanh
+>
+> **Claude:** Đã tạo, đang viết kịch bản… Xong rồi, kịch bản 9 cảnh: (đọc tóm tắt từng cảnh)
+>
+> **Bạn:** Duyệt kịch bản
+>
+> **Claude:** Máy đang đọc giọng và dựng, khoảng 10 phút… Xong, mình mở video cho bạn xem.
+>
+> **Bạn:** Đẹp rồi, đăng đi
+>
+> **Claude:** Đã duyệt. Video sẽ lên kênh lúc 20:00 hôm nay.
+
+Muốn làm nhiều video một lúc: *"Tạo 5 video về các hiện tượng thời tiết"*. Claude tự nghĩ 5 chủ đề và tạo cả 5.
+
+### Cách 2: bấm trong app
+
 1. Trang chính → **+ Ý tưởng mới** → gõ chủ đề (vd. *"Vì sao bầu trời màu xanh?"*).
 2. Kéo ý tưởng sang **Kịch bản**: Claude viết (1–2 phút) → bạn đọc, sửa nếu muốn → kéo sang **Giọng & dựng** để duyệt.
 3. Máy đọc giọng và dựng video (5–15 phút).

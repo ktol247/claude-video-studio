@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import RedirectResponse
 
-from core import registry
+from core import config, registry
 from modules.publish import service as publish_service
 from modules.render import service as render_service
 from modules.review import service
@@ -112,3 +112,16 @@ def feedback(eid: int, text: str = Form(...), at: str = Form("")):
 def toggle(fid: int, eid: int = Form(...)):
     service.resolve_feedback(fid)
     return back(eid)
+
+
+@router.get("/api/episodes/{eid}")
+def api_episode(eid: int):
+    """Trạng thái một tập cho Claude đọc khi người dùng hỏi qua chat (kịch bản, tiến độ, video)."""
+    from core.models import EP_STATUS
+
+    ep = service.get(eid)
+    job = service.jobs.latest_for(eid)
+    video = render_service.latest(eid, "video")
+    return {"id": ep.id, "title": ep.title, "status": ep.status, "status_text": EP_STATUS.get(ep.status, ep.status),
+            "job": {"message": job.message, "progress": job.progress} if job else None,
+            "script": ep.script, "video": str(config.EPISODES / video.path) if video else None, "error": ep.error}
