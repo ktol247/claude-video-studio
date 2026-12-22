@@ -29,11 +29,11 @@ def _plain(text: str) -> str:
 
 
 @router.get("/posts")
-def index(request: Request, msg: str = "", f: str = "", pl: str = "", g: str = "", s: str = "", o: str = ""):
+def index(request: Request, msg: str = "", f: str = "", pl: str = "", g: str = "", s: str = "", o: str = "", d: str = ""):
     synced = service.auto_sync()          # trang luôn khớp kênh: đã xóa / đã đăng / đã hẹn giờ theo YouTube
     if synced and not msg:
         msg = synced
-    rows, counts, lists = service.library(f, pl, group=g != "0", order=o if o in dict(service.SORTS) else "")   # mặc định gom theo playlist rồi theo tập
+    rows, counts, lists = service.library(f, pl, group=g != "0", order=o if o in dict(service.SORTS) else "", desc=d == "1")   # mặc định gom theo playlist rồi theo tập
     search = s.strip()
     if search:                                 # tìm theo tiêu đề bài đăng, tên tập hoặc mã tập / mã video
         words = _plain(search).split()
@@ -45,9 +45,9 @@ def index(request: Request, msg: str = "", f: str = "", pl: str = "", g: str = "
     yt_ok, yt_why = yt.available() if yt else (False, "chưa có")
     with session() as s:
         groups = sorted({i.group for i in s.exec(select(Idea)) if i.group})
-    q = "&".join(f"{k}={quote(v)}" for k, v in (("f", f), ("pl", pl), ("g", g), ("s", search), ("o", o)) if v)
+    q = "&".join(f"{k}={quote(v)}" for k, v in (("f", f), ("pl", pl), ("g", g), ("s", search), ("o", o), ("d", d)) if v)
     return page(request, "publish/index.html", nav="posts", rows=rows, counts=counts, filters=service.FILTERS,
-                f=q, flt=f, pl=pl, g=g, s=search, o=o, sorts=service.SORTS, lists=lists, groups=groups, msg=msg, playlists=service.playlists(),
+                f=q, flt=f, pl=pl, g=g, s=search, o=o, d=d, sorts=service.SORTS, lists=lists, groups=groups, msg=msg, playlists=service.playlists(),
                 upcoming=service.schedule_overview(), last_sync=service.last_sync(), related=service.related_todo(), yt_ok=yt_ok, yt_why=yt_why, slot=service.next_slot())
 
 
