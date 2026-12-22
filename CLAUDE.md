@@ -7,6 +7,10 @@ mục "Đang áp dụng" bên dưới được chèn thẳng vào prompt viết 
 ## Kênh
 - Kênh "Kênh của tôi", nói về: giải thích khoa học đời thường. (`/cai-dat` sửa dòng này theo câu trả lời của bạn.)
 
+## Dùng app
+- Người dùng nói "mở app": chạy nền `uv run app.py` trong thư mục dự án (trình duyệt tự mở http://127.0.0.1:8000).
+- Cài lại, thiếu công cụ, chưa kết nối YouTube: làm theo `.claude/skills/cai-dat/SKILL.md` (bước nào đã xong thì bỏ qua).
+
 ## Luật cố định của kênh
 - Bình luận của kênh dưới mỗi video CHỈ gồm đúng các câu hỏi mà chính video hỏi người xem (câu đố, câu A hay B, câu hỏi cuối), cùng thứ tự, không thêm câu nào khác (trường `comment` của kịch bản). Dòng đầu mô tả cũng là các câu hỏi đó.
 - Nguồn tham khảo nằm trong mô tả video, không đăng thành bình luận.

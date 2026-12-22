@@ -4,7 +4,7 @@ Một app chạy trên máy bạn, làm video YouTube Shorts tiếng Việt từ
 
 **ý tưởng → Claude viết kịch bản → bạn duyệt → máy đọc giọng → dựng hình minh họa → tự đăng lên YouTube theo lịch**
 
-Bạn chỉ cần chọn chủ đề và bấm duyệt. Cài đặt chỉ cần **một lệnh**.
+Bạn chỉ cần chọn chủ đề và duyệt. Cài đặt: **một lệnh**, Claude làm phần còn lại.
 
 ---
 
@@ -13,113 +13,91 @@ Bạn chỉ cần chọn chủ đề và bấm duyệt. Cài đặt chỉ cần 
 | | Ghi chú |
 |---|---|
 | Máy tính Windows 10/11 hoặc macOS | Còn trống khoảng 10 GB |
-| Tài khoản Claude **Pro** hoặc **Max** | [Đăng ký tại claude.ai](https://claude.ai/upgrade). Claude viết kịch bản và vẽ hình cho từng video |
+| Tài khoản Claude **Pro** hoặc **Max** | [Đăng ký tại claude.ai](https://claude.ai/upgrade) |
 | Tài khoản Google có kênh YouTube | Chưa có kênh: [tạo kênh tại đây](https://www.youtube.com/create_channel) |
+
+Bạn chỉ tự làm **bước 1**. Từ bước 2, Claude làm hết: bạn trả lời vài câu hỏi và bấm đồng ý.
 
 ---
 
-## Bước 1: Cài Claude Code (5 phút)
+## Bước 1: Cài Claude Code (3 phút)
 
-**Windows:**
-1. Cài Git: [tải Git cho Windows](https://git-scm.com/downloads/win) → mở file vừa tải → bấm **Next** đến hết.
-2. Mở **PowerShell**: bấm phím ⊞ Windows, gõ `powershell`, bấm Enter.
-3. Dán lệnh này vào (chuột phải để dán) rồi bấm Enter:
+**Windows:** bấm phím ⊞ Windows, gõ `powershell`, bấm Enter. Dán lệnh này (chuột phải để dán) rồi bấm Enter:
 
-   ```powershell
-   irm https://claude.ai/install.ps1 | iex
-   ```
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
 
-**macOS:**
-1. Mở **Terminal**: bấm `⌘ + Space`, gõ `terminal`, bấm Enter.
-2. Dán lệnh này vào rồi bấm Enter:
+**macOS:** bấm `⌘ + Space`, gõ `terminal`, bấm Enter. Dán lệnh này rồi bấm Enter:
 
-   ```sh
-   curl -fsSL https://claude.ai/install.sh | bash
-   ```
+```sh
+curl -fsSL https://claude.ai/install.sh | bash
+```
 
-Cài xong, **đóng cửa sổ đó, mở lại** một cửa sổ mới rồi gõ `claude` và Enter. Lần đầu Claude mở trình duyệt để bạn đăng nhập
-tài khoản Claude. Đăng nhập xong gõ `/exit` để thoát.
+Cài xong, **đóng cửa sổ đó và mở lại** một cửa sổ mới.
 
 > Gặp khó? Xem [hướng dẫn cài chính thức của Claude Code](https://docs.claude.com/en/docs/claude-code/setup).
 
 ---
 
-## Bước 2: Cài Xưởng video bằng một lệnh (15–30 phút, máy tự làm)
+## Bước 2: Dán một lệnh, Claude làm phần còn lại (15–30 phút)
 
-Mở lại PowerShell (Windows) hoặc Terminal (macOS), dán **một lệnh** này rồi bấm Enter:
+Trong cửa sổ mới, dán **một lệnh** này rồi bấm Enter:
 
 ```sh
-claude "Cài Xưởng video từ https://github.com/ktol247/claude-video-studio : clone về thư mục claude-video-studio ở đây rồi làm theo claude-video-studio/.claude/skills/cai-dat/SKILL.md"
+claude "Cài Xưởng video từ https://github.com/ktol247/claude-video-studio : máy chưa có git thì cài git, clone về thư mục claude-video-studio ở đây rồi làm theo claude-video-studio/.claude/skills/cai-dat/SKILL.md"
 ```
 
-Claude sẽ tự làm hết: tải app, cài các công cụ cần thiết (uv, ffmpeg, Node), tải hai thư viện dựng hình, giọng đọc tiếng Việt,
-rồi mở app. Bạn chỉ cần:
-- Trả lời **tên kênh** và **kênh nói về gì** khi Claude hỏi.
-- Bấm **Yes / Allow** khi Claude xin phép chạy lệnh (hoặc chọn "cho phép luôn" để khỏi hỏi lại).
-- Nhập mật khẩu máy nếu được hỏi (macOS).
+Lần đầu Claude mở trình duyệt để bạn **đăng nhập tài khoản Claude**. Sau đó Claude tự làm hết:
 
-Xong, trình duyệt tự mở app ở **http://127.0.0.1:8000**.
+- Hỏi bạn **tên kênh**, **kênh nói về gì** và **giờ đăng video** (một lần, chọn là xong).
+- Tải app, cài mọi công cụ cần thiết, thư viện dựng hình và giọng đọc tiếng Việt.
+- Mở app ở **http://127.0.0.1:8000**.
+- **Dẫn bạn kết nối YouTube:** Claude mở sẵn từng trang Google, nói rõ bấm nút nào. Bạn chỉ bấm theo,
+  Claude tự lấy file vừa tải về và mở trang đăng nhập Google cho bạn.
 
-> Đã tải repo về rồi? Mở terminal trong thư mục đó và gõ `claude "/cai-dat"`.
+Việc của bạn: bấm **Yes / Allow** khi Claude xin phép chạy lệnh (chọn "cho phép luôn" để khỏi hỏi lại), và nhập mật khẩu máy nếu
+macOS hỏi.
 
----
+Xong là kênh tự chạy: video được duyệt sẽ tự đăng theo giờ bạn chọn. 🎉
 
-## Bước 3: Kết nối YouTube (5 phút, làm một lần)
-
-Trong app: bấm **Cài đặt** → khung **Kết nối YouTube**. Ở đó có sẵn 6 bước, **mỗi bước một link** mở đúng trang Google cần bấm:
-
-1. Tạo project → 2. Bật YouTube Data API → 3. Tạo màn hình đồng ý → 4. Thêm email của bạn làm người thử →
-5. Tạo OAuth client loại **Desktop app** rồi tải file JSON → 6. **Chọn file JSON đó** ngay trong app.
-
-App tự mở trang đăng nhập Google. Nếu Google báo *"Google chưa xác minh ứng dụng này"*, bấm **Tiếp tục** (đây là app của chính
-bạn, chạy trên máy bạn). Xong là thấy **"Đã kết nối: tên kênh của bạn"**.
-
-> **Lưu ý:** video tải qua API của project chưa được Google duyệt sẽ bị để ở chế độ **riêng tư**. Gửi
-> [đơn duyệt API YouTube](https://support.google.com/youtube/contact/yt_api_form) một lần để đăng công khai.
-
----
-
-## Bước 4: Lập lịch đăng
-
-Vẫn trong **Cài đặt**, mục **Tự động đăng bài**:
-- **Khung giờ đăng:** vd. `11:30, 19:00`. Video mới tự được xếp vào khung trống kế tiếp.
-- **Ngày đăng:** tích các ngày trong tuần.
-- Bật **"Duyệt video xong thì tự đăng"**.
-- Bấm **Lưu cài đặt**.
-
-Vậy là bạn đã có một kênh YouTube tự chạy. 🎉
+> Nếu Google báo *"Google chưa xác minh ứng dụng này"*, bấm **Tiếp tục**: đây là app của chính bạn, chạy trên máy bạn.
+>
+> Video tải lên qua API sẽ để **riêng tư** cho đến khi Google duyệt project của bạn. Gửi
+> [đơn duyệt API YouTube](https://support.google.com/youtube/contact/yt_api_form) một lần để đăng công khai (Claude giúp bạn điền).
 
 ---
 
 ## Làm video
 
-1. Trang chính → **+ Ý tưởng mới** → gõ chủ đề (vd. *"Vì sao bầu trời màu xanh?"*) → **Tạo video**.
-2. Claude viết kịch bản (1–2 phút) → bạn đọc, sửa nếu muốn → **Duyệt**.
+1. Trang chính → **+ Ý tưởng mới** → gõ chủ đề (vd. *"Vì sao bầu trời màu xanh?"*).
+2. Kéo ý tưởng sang **Kịch bản**: Claude viết (1–2 phút) → bạn đọc, sửa nếu muốn → kéo sang **Giọng & dựng** để duyệt.
 3. Máy đọc giọng và dựng video (5–15 phút).
-4. Xem video → **Duyệt** → app soạn tiêu đề, mô tả rồi đăng theo lịch.
+4. Xem video → kéo sang **Đăng bài**: app soạn tiêu đề, mô tả rồi đăng theo lịch.
 
 Muốn so sánh các kiểu hình (bảng phấn, tranh khắc, bản vẽ kỹ thuật, giấy cắt…)? Mở **Mẫu video**, bấm **Dựng mẫu**, chọn kiểu ưng ý.
 
 ## Lần sau mở app
 
-Mở terminal trong thư mục `claude-video-studio` rồi gõ:
+Mở PowerShell / Terminal rồi gõ:
 
 ```sh
-uv run app.py
+cd claude-video-studio
+claude "mở app"
 ```
 
-Hoặc gõ `claude` rồi nói *"mở app"*. Cửa sổ terminal phải để mở trong lúc dùng (máy đọc giọng, dựng, đăng bài đều chạy ở đó).
+Để cửa sổ đó mở trong lúc dùng (máy đọc giọng, dựng, đăng bài đều chạy ở đó).
 
 ## Gặp lỗi
 
+Mở terminal trong thư mục `claude-video-studio`, gõ `claude` rồi **kể lỗi bằng tiếng Việt**: Claude kiểm tra và sửa. Cài lại
+từ đầu thì gõ `claude "/cai-dat"` (bước nào đã xong sẽ được bỏ qua).
+
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Bất cứ lỗi gì khi cài | Mở terminal trong thư mục `claude-video-studio`, gõ `claude "/cai-dat"`: Claude kiểm tra và sửa lại |
-| Gõ `claude` báo không tìm thấy | Đóng terminal, mở lại cửa sổ mới |
+| Gõ `claude` báo không tìm thấy | Đóng cửa sổ, mở lại cửa sổ mới |
+| Windows báo Claude Code cần Git | Dán `winget install -e --id Git.Git` rồi Enter, mở lại cửa sổ mới, dán lại lệnh ở bước 2 |
 | Cổng 8000 bận | App đang mở ở cửa sổ khác: mở thẳng http://127.0.0.1:8000 |
-| Video trên YouTube bị riêng tư | Xem lưu ý ở Bước 3 |
-
-Hỏi thẳng Claude cũng được: mở terminal trong thư mục `claude-video-studio`, gõ `claude` rồi mô tả lỗi bằng tiếng Việt.
 
 ---
 

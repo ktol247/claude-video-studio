@@ -15,7 +15,8 @@ Chạy được nhiều lần: bước nào đã xong (công cụ đã có, thư
 
 Thư mục dự án (gọi là `ROOT`) là thư mục có `app.py` và `pyproject.toml` chứa `name = "claude-video-studio"`.
 - Đang đứng trong đó: dùng luôn.
-- Chưa có: clone repo mà người dùng đưa link (hoặc link trong README) vào thư mục hiện tại, rồi `cd` vào.
+- Chưa có: máy chưa có `git` thì cài trước (bảng ở bước 2), rồi clone repo mà người dùng đưa link (hoặc link trong README)
+  vào thư mục hiện tại, rồi `cd` vào.
 
 Xác định hệ điều hành (Windows / macOS / Linux). Trên Windows, dùng Bash (Git Bash) cho các lệnh `sh`, PowerShell cho `winget`.
 
@@ -25,6 +26,7 @@ Dùng AskUserQuestion, gộp vào một lần hỏi:
 1. **Tên kênh** (hiện trên video và ảnh bìa). Gợi ý: "Kênh của tôi".
 2. **Kênh nói về gì** (vd. "giải thích khoa học đời thường", "lịch sử Việt Nam", "mẹo nấu ăn").
 3. **Phụ đề tô từng chữ** (cần tải thêm ~2 GB, cài lâu hơn ~10 phút): Có (khuyên dùng) / Không.
+4. **Giờ đăng video mỗi ngày**: 12:00 và 20:00 (khuyên dùng) / 19:00 / 11:30 và 19:00 (người dùng gõ giờ khác cũng được).
 
 ## 2. Công cụ hệ thống
 
@@ -92,7 +94,7 @@ uv pip install --python <.venv-align python> stable-ts
 
 ## 7. Cá nhân hóa kênh
 
-- `ROOT/config.yaml`: đặt `channel.name` thành tên kênh ở bước 1.
+- `ROOT/config.yaml`: đặt `channel.name` thành tên kênh, `publish.slots` thành giờ đăng ở bước 1 (vd. `["12:00", "20:00"]`).
 - `ROOT/CLAUDE.md`: thay dòng mô tả kênh trong mục "Kênh" bằng tên kênh và chủ đề người dùng nói. Giữ nguyên các mục khác.
 
 ## 8. Kiểm tra và mở app
@@ -105,7 +107,28 @@ cd ROOT && uv run python -c "from core import registry; [print(m, o['id'], o['ok
 
 Rồi mở app chạy nền: `uv run app.py` (trình duyệt tự mở http://127.0.0.1:8000).
 
-## 9. Báo xong
+## 9. Dẫn người dùng kết nối YouTube
+
+Làm ngay sau khi app mở, không bắt người dùng tự đọc hướng dẫn. Bỏ qua nếu `ROOT/token_youtube.json` đã có.
+Mở từng trang bằng lệnh của hệ điều hành (Windows: `start "" "<url>"`, macOS: `open "<url>"`), mỗi lần MỘT trang,
+nói ngắn gọn bấm gì, rồi hỏi bằng AskUserQuestion "Xong bước này chưa?" (Xong / Bị kẹt) trước khi mở trang sau.
+Kẹt thì hỏi họ thấy gì trên màn hình rồi chỉ tiếp.
+
+1. https://console.cloud.google.com/projectcreate : đặt tên `claude-video-studio` → **Create**. (Lần đầu dùng Google Cloud: đồng ý điều khoản.)
+2. https://console.cloud.google.com/apis/library/youtube.googleapis.com : bấm **Enable**.
+3. https://console.cloud.google.com/auth/overview/create : tên app bất kỳ, chọn email của họ, **External**, điền email liên hệ → **Create**.
+4. https://console.cloud.google.com/auth/audience : **Test users** → **Add users** → email Google sở hữu kênh → **Save**.
+5. https://console.cloud.google.com/auth/clients/create : Application type **Desktop app** → **Create** → **Download JSON**.
+
+Sau bước 5: `cd ROOT && uv run python tools/setup_env.py` (tự chép file JSON vừa tải trong Downloads thành `client_secret.json`).
+Không thấy file thì hỏi họ lưu ở đâu rồi chép vào `ROOT/client_secret.json`. Rồi mở `http://127.0.0.1:8000/youtube/auth`:
+họ đăng nhập Google, gặp "Google chưa xác minh ứng dụng này" thì bấm **Tiếp tục**, tích mọi quyền, bấm **Tiếp tục**.
+Kiểm tra `ROOT/token_youtube.json` đã có là xong (app tự chuyển sang đăng qua YouTube).
+
+Cuối cùng nhắc: video tải qua API để **riêng tư** cho đến khi Google duyệt project; đề nghị giúp họ điền
+[đơn duyệt](https://support.google.com/youtube/contact/yt_api_form) (soạn sẵn các câu trả lời cho họ dán).
+
+## 10. Báo xong
 
 Gửi người dùng một tin ngắn:
 
@@ -113,8 +136,8 @@ Gửi người dùng một tin ngắn:
 >
 > Làm video đầu tiên: bấm **+ Ý tưởng mới**, gõ một chủ đề, bấm **Tạo video**. Claude viết kịch bản → bạn duyệt → máy đọc giọng và dựng.
 >
-> Đăng lên YouTube: mở **Cài đặt → Kết nối YouTube** và làm theo 6 bước có sẵn link (khoảng 5 phút, làm một lần).
+> Kênh YouTube đã kết nối: video được duyệt sẽ tự đăng lúc <giờ đăng>.
 >
-> Lần sau mở app: mở terminal trong thư mục này rồi gõ `uv run app.py` (hoặc nói với Claude "mở app").
+> Lần sau mở app: mở terminal trong thư mục `claude-video-studio`, gõ `claude "mở app"`.
 
-Kèm danh sách những gì đã cài, và bước nào bỏ qua (vd. phụ đề từng chữ).
+Kèm danh sách những gì đã cài, và bước nào bỏ qua (vd. phụ đề từng chữ, YouTube chưa kết nối).
