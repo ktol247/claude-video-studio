@@ -118,12 +118,27 @@ Muốn làm nhiều video một lúc: *"Tạo 5 video về các hiện tượng 
 
 ### Cách 2: bấm trong app
 
-1. Trang chính → **+ Ý tưởng mới** → gõ chủ đề (vd. *"Vì sao bầu trời màu xanh?"*).
-2. Kéo ý tưởng sang **Kịch bản**: Claude viết (1–2 phút) → bạn đọc, sửa nếu muốn → kéo sang **Giọng & dựng** để duyệt.
-3. Máy đọc giọng và dựng video (5–15 phút).
-4. Xem video → kéo sang **Đăng bài**: app soạn tiêu đề, mô tả rồi đăng theo lịch.
+Trang **Tổng quan** có 6 thẻ, mỗi thẻ là một bộ phận: **Ý tưởng → Kịch bản → Giọng & dựng → Duyệt video → Đăng bài → Kênh**.
+Mỗi video đi qua các thẻ bằng cách **kéo thả** (bấm giữ một video, kéo sang thẻ bên cạnh, thả ra):
+
+1. **+ Ý tưởng mới** → gõ chủ đề (vd. *"Vì sao bầu trời màu xanh?"*).
+2. Kéo ý tưởng sang **Kịch bản**: Claude viết trong 1–2 phút. Bấm vào để đọc, sửa hoặc nhờ viết lại.
+3. Kéo kịch bản sang **Giọng & dựng** (= duyệt kịch bản): máy đọc giọng và dựng video, 5–15 phút.
+4. Xem video ở **Duyệt video** → kéo sang **Đăng bài** (= duyệt video): Claude soạn tiêu đề, mô tả, thẻ.
+5. Kéo bài sang **Kênh**: app hẹn giờ vào khung đăng trống kế tiếp và tự tải lên YouTube.
 
 Muốn so sánh các kiểu hình (bảng phấn, tranh khắc, bản vẽ kỹ thuật, giấy cắt…)? Mở **Mẫu video**, bấm **Dựng mẫu**, chọn kiểu ưng ý.
+
+### Quản lý video đã làm
+
+Trang **Đăng bài** gom mọi video của kênh:
+
+- **Việc cần làm** ở trên cùng: video sắp lên sóng, video cần đặt "Related video" trong YouTube Studio.
+- **Thư viện video**: cột trái để tìm và lọc, cột phải là danh sách.
+  - **Tìm** theo tiêu đề, mã tập (gõ `#77`) hoặc mã video YouTube. Gõ không dấu cũng được.
+  - **Sắp xếp** theo tập, theo trạng thái (đã đăng → hẹn giờ → tạm hoãn…) hoặc ngày lên sóng; bấm **⇅ Đảo ngược** để xếp ngược lại.
+  - **Lọc** theo trạng thái hoặc playlist; bật **Gom theo playlist** để xem theo từng playlist, đúng thứ tự tập.
+- Mỗi video: đổi giờ hẹn, **tạm hoãn** (3 ngày, 7 ngày, vô thời hạn), đổi playlist, sửa tiêu đề và mô tả.
 
 ## Lần sau mở app
 

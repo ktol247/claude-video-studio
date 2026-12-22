@@ -20,6 +20,7 @@ mục "Đang áp dụng" bên dưới được chèn thẳng vào prompt viết 
 - "Duyệt kịch bản": `curl -s -X POST http://127.0.0.1:8000/zones/move -d "kind=script&to=render&id=<id>"` → máy đọc giọng, dựng (5–15 phút).
 - "Cho xem video": mở file `video` trong kết quả ở trên (Windows `start "" "<file>"`, macOS `open "<file>"`).
 - "Duyệt video" / "đăng": `curl -s -X POST http://127.0.0.1:8000/zones/move -d "kind=review&to=publish&id=<id>"` → app soạn tiêu đề, mô tả, đăng theo lịch.
+- "Hẹn giờ đăng" (bài đã soạn mà chưa có giờ): `curl -s -X POST http://127.0.0.1:8000/zones/move -d "kind=publish&to=channel&id=<id>"` → vào khung đăng trống kế tiếp.
 - curl báo không kết nối được: app chưa mở, chạy nền `uv run app.py` rồi đợi vài giây.
 - Trả lời người dùng bằng tiếng Việt, ngắn, không nhắc tới lệnh curl.
 
