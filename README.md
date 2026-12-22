@@ -70,6 +70,10 @@ Xong là kênh tự chạy: video được duyệt sẽ tự đăng theo giờ b
 
 ## Làm video
 
+> **Trước khi đăng video cần kết nối YouTube.** Claude đã dẫn bạn làm ở bước 2. Lúc đó bỏ qua hoặc chưa xong thì gõ `claude`
+> trong thư mục app rồi nói *"kết nối YouTube"*: Claude mở từng trang Google và chỉ bạn bấm gì (khoảng 5 phút, làm một lần).
+> Chưa kết nối thì vẫn làm được video, nhưng phải tự tải lên YouTube.
+
 ### Cách 1: chat với Claude (dễ nhất)
 
 Mở PowerShell / Terminal, vào thư mục app rồi gọi Claude:
@@ -114,17 +118,6 @@ claude "mở app"
 ```
 
 Để cửa sổ đó mở trong lúc dùng (máy đọc giọng, dựng, đăng bài đều chạy ở đó).
-
-## Gặp lỗi
-
-Mở terminal trong thư mục `claude-video-studio`, gõ `claude` rồi **kể lỗi bằng tiếng Việt**: Claude kiểm tra và sửa. Cài lại
-từ đầu thì gõ `claude "/cai-dat"` (bước nào đã xong sẽ được bỏ qua).
-
-| Hiện tượng | Cách xử lý |
-|---|---|
-| Gõ `claude` báo không tìm thấy | Đóng cửa sổ, mở lại cửa sổ mới |
-| Windows báo Claude Code cần Git | Dán `winget install -e --id Git.Git` rồi Enter, mở lại cửa sổ mới, dán lại lệnh ở bước 2 |
-| Cổng 8000 bận | App đang mở ở cửa sổ khác: mở thẳng http://127.0.0.1:8000 |
 
 ---
 
