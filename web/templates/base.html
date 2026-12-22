@@ -135,5 +135,29 @@
     });
   });
 </script>
+<script>
+  // Ô chú thích cho phần tử có data-tip: gắn vào hộp thoại đang mở (lớp trên cùng) hoặc trang, đặt ngay dưới phần tử
+  (function () {
+    let tip = null;
+    const hide = () => { if (tip) { tip.remove(); tip = null; } };
+    const show = el => {
+      hide();
+      tip = document.createElement('div');
+      tip.id = 'tip'; tip.textContent = el.dataset.tip;
+      (el.closest('dialog') || document.body).appendChild(tip);
+      const r = el.getBoundingClientRect(), w = Math.max(r.width + 12, 220);
+      tip.style.width = Math.min(w, 352) + 'px';
+      const left = Math.min(Math.max(8, r.left - 6), innerWidth - tip.offsetWidth - 8);
+      const below = r.bottom + 6, above = r.top - tip.offsetHeight - 6;
+      tip.style.left = left + 'px';
+      tip.style.top = (below + tip.offsetHeight > innerHeight && above > 0 ? above : below) + 'px';
+    };
+    document.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); if (el) show(el); });
+    document.addEventListener('mouseout', e => { const el = e.target.closest('[data-tip]'); if (el && !el.contains(e.relatedTarget)) hide(); });
+    document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) show(el); });
+    document.addEventListener('focusout', hide);
+    document.addEventListener('scroll', hide, true);
+  })();
+</script>
 </body>
 </html>
