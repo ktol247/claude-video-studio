@@ -34,7 +34,7 @@ video.preview { width: 100%; max-height: 72vh; background: #000; border-radius: 
 .scene textarea { margin-bottom: .4rem; }
 .checks li { list-style: none; }
 .ok { color: #127a3a; } .bad { color: #b00020; }
-.error { background: #fff0f0; border: 1px solid #f3b5b5; padding: .75rem; border-radius: .5rem; white-space: pre-wrap; font-size: .85rem; }
+.error { background: rgba(220, 53, 69, .12); border: 1px solid rgba(220, 53, 69, .5); color: inherit; padding: .75rem; border-radius: .5rem; white-space: pre-wrap; font-size: .85rem; }
 /* Đăng bài: danh sách video, thao tác ngay trên dòng */
 .flash { background: var(--pico-card-sectioning-background-color); border-left: 4px solid var(--pico-primary); padding: .5rem .75rem; border-radius: .3rem; }
 .vlist { display: flex; flex-direction: column; gap: .5rem; margin-top: 1rem; }
@@ -105,6 +105,8 @@ video.preview { width: 100%; max-height: 72vh; background: #000; border-radius: 
 .dlg-head button:hover, .dlg-head a:hover { color: var(--pico-color); }
 #dlg-body h1 { display: none; }   /* tiêu đề trang đã nằm ở đầu hộp thoại */
 #dlg-body .actionbar { bottom: -1.5rem; }
+/* Pico bó mọi article trong dialog (max-width 700px, lề, cuộn riêng); thẻ trong thân hộp thoại thì rộng hết hộp thoại */
+#dlg-body article { max-width: none; max-height: none; overflow: visible; margin: 0 0 var(--pico-block-spacing-vertical); }
 .b-tam_hoan { background: #ffe8b3; color: #6b4400; }
 .b-da_xoa { background: #e2e2e2; color: #444; }
 .vact form.postpone { flex-wrap: wrap; gap: .3rem; margin-top: .4rem; }
