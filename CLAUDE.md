@@ -13,11 +13,11 @@ mục "Đang áp dụng" bên dưới được chèn thẳng vào prompt viết 
 
 ## Làm video qua chat (người dùng nói chuyện với Claude trong terminal, app phải đang mở)
 - "Tạo video về <chủ đề>": `curl -s -X POST http://127.0.0.1:8000/api/videos --data-urlencode "topic=<câu hỏi hấp dẫn về chủ đề>"`
-  (đặt chủ đề thành một câu hỏi ngắn kiểu "Vì sao…?"; nhiều chủ đề thì gọi nhiều lần). App tự viết kịch bản (1–2 phút).
+  (đặt chủ đề thành một câu hỏi ngắn kiểu "Vì sao…?"; nhiều chủ đề thì gọi nhiều lần). App tự viết kịch bản (khoảng 1 phút).
 - Xem tiến độ, đọc kịch bản: `curl -s http://127.0.0.1:8000/api/episodes/<id>` (status, script.scenes, video). Đọc kịch bản cho
   người dùng gọn từng cảnh. Muốn sửa: mở trang http://127.0.0.1:8000/episodes/<id> để họ sửa trực tiếp (kịch bản lưu trong
   app, sửa file `script.json` không có tác dụng); muốn viết lại cả bài: `curl -s -X POST http://127.0.0.1:8000/episodes/<id>/rewrite`.
-- "Duyệt kịch bản": `curl -s -X POST http://127.0.0.1:8000/zones/move -d "kind=script&to=render&id=<id>"` → máy đọc giọng, dựng (5–15 phút).
+- "Duyệt kịch bản": `curl -s -X POST http://127.0.0.1:8000/zones/move -d "kind=script&to=render&id=<id>"` → máy đọc giọng, dựng (vài phút).
 - "Cho xem video": mở file `video` trong kết quả ở trên (Windows `start "" "<file>"`, macOS `open "<file>"`).
 - "Duyệt video" / "đăng": `curl -s -X POST http://127.0.0.1:8000/zones/move -d "kind=review&to=publish&id=<id>"` → app soạn tiêu đề, mô tả, đăng theo lịch.
 - "Hẹn giờ đăng" (bài đã soạn mà chưa có giờ): `curl -s -X POST http://127.0.0.1:8000/zones/move -d "kind=publish&to=channel&id=<id>"` → vào khung đăng trống kế tiếp.

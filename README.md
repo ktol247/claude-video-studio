@@ -20,7 +20,7 @@ Bạn chỉ tự làm **bước 1**. Từ bước 2, Claude làm hết: bạn tr
 
 ---
 
-## Bước 1: Cài Claude Code (3 phút)
+## Bước 1: Cài Claude Code (1 phút)
 
 **Windows:** bấm phím ⊞ Windows, gõ `powershell`, bấm Enter. Dán lệnh này (chuột phải để dán) rồi bấm Enter:
 
@@ -40,7 +40,7 @@ Cài xong, **đóng cửa sổ đó và mở lại** một cửa sổ mới.
 
 ---
 
-## Bước 2: Dán một lệnh, Claude làm phần còn lại (15–30 phút)
+## Bước 2: Dán một lệnh, Claude làm phần còn lại (khoảng 10 phút)
 
 Trong cửa sổ mới, dán **một lệnh** này rồi bấm Enter:
 
@@ -61,7 +61,7 @@ macOS hỏi.
 
 ---
 
-## Bước 3: Kết nối YouTube (5 phút, làm một lần)
+## Bước 3: Kết nối YouTube (3 phút, làm một lần)
 
 Cần làm bước này thì app mới tự đăng video lên kênh. Claude sẽ dẫn bạn làm ngay sau bước 2. Muốn tự làm, hoặc làm lại, thì
 đăng nhập bằng **tài khoản Google sở hữu kênh** rồi bấm lần lượt từng link:
@@ -88,7 +88,7 @@ Xong, khung Kết nối YouTube hiện **"Đã kết nối: tên kênh của b�
 
 ## Làm video
 
-> **Trước khi đăng video cần kết nối YouTube** ([Bước 3](#bước-3-kết-nối-youtube-5-phút-làm-một-lần)). Chưa kết nối thì vẫn
+> **Trước khi đăng video cần kết nối YouTube** ([Bước 3](#bước-3-kết-nối-youtube-3-phút-làm-một-lần)). Chưa kết nối thì vẫn
 > làm được video, nhưng phải tự tải lên YouTube.
 
 ### Cách 1: chat với Claude (dễ nhất)
@@ -108,7 +108,7 @@ Rồi cứ nói chuyện bình thường bằng tiếng Việt, ví dụ:
 >
 > **Bạn:** Duyệt kịch bản
 >
-> **Claude:** Máy đang đọc giọng và dựng, khoảng 10 phút… Xong, mình mở video cho bạn xem.
+> **Claude:** Máy đang đọc giọng và dựng, đợi vài phút… Xong, mình mở video cho bạn xem.
 >
 > **Bạn:** Đẹp rồi, đăng đi
 >
@@ -122,8 +122,8 @@ Trang **Tổng quan** có 6 thẻ, mỗi thẻ là một bộ phận: **Ý tư�
 Mỗi video đi qua các thẻ bằng cách **kéo thả** (bấm giữ một video, kéo sang thẻ bên cạnh, thả ra):
 
 1. **+ Ý tưởng mới** → gõ chủ đề (vd. *"Vì sao bầu trời màu xanh?"*).
-2. Kéo ý tưởng sang **Kịch bản**: Claude viết trong 1–2 phút. Bấm vào để đọc, sửa hoặc nhờ viết lại.
-3. Kéo kịch bản sang **Giọng & dựng** (= duyệt kịch bản): máy đọc giọng và dựng video, 5–15 phút.
+2. Kéo ý tưởng sang **Kịch bản**: Claude viết trong khoảng 1 phút. Bấm vào để đọc, sửa hoặc nhờ viết lại.
+3. Kéo kịch bản sang **Giọng & dựng** (= duyệt kịch bản): máy đọc giọng và dựng video trong vài phút.
 4. Xem video ở **Duyệt video** → kéo sang **Đăng bài** (= duyệt video): Claude soạn tiêu đề, mô tả, thẻ.
 5. Kéo bài sang **Kênh**: app hẹn giờ vào khung đăng trống kế tiếp và tự tải lên YouTube.
 
