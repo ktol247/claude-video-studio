@@ -50,6 +50,7 @@ Lỗi hay gặp, phải tránh:
   điều nghịch lý đang xảy ra ngay cạnh. Không mở bằng cảnh chỉ có đồ vật.
 - Đầu và mặt nhân vật nằm dưới y = 460, không chui vào vùng chữ lớn. Vật bị cắt mép thì cắt có chủ ý, không cắt mặt.
 - Nhân vật luôn mặc áo màu khác hẳn màu da, kể cả khi vừa tắm, bơi hay làm đồng. Bàn tay không đặt thành hai vòng tròn cân nhau trước ngực.
+- Tay, chân luôn gắn với một thân người trong khung hình. Không vẽ bàn tay, cánh tay lơ lửng: vật tự rơi, tự di chuyển, hoặc nhân vật cầm nó.
 - Phần dưới (y > 1170) không phải mảng một màu: đất có lớp, sỏi, rễ, cỏ; nước có sóng, cá, bóng; nhà có sàn, đồ vật. Trời có mây, chim, khói.
 - Dải y 220–420 (sau chữ lớn) chỉ có nền trơn: mây, chim, ngọn cây, mái nhà, nhãn không nằm sau chữ. Toàn cảnh thì vật quan trọng vẫn phải to,
   mặt cắt đất không chiếm quá 1/3 khung.

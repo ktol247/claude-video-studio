@@ -270,8 +270,8 @@
     K.drop = (x, y, s, o = {}) => {              // giọt nước, đầu nhọn hướng lên
       const pts = [];
       for (let i = 0; i <= 40; i++) {
-        const a = TAU * i / 40, r = s * (1 - .55 * Math.max(0, -Math.sin(a)) ** 3);
-        pts.push([x + Math.cos(a) * r * .8, y + Math.sin(a) * r * (Math.sin(a) < 0 ? 1.5 : 1)]);
+        const a = TAU * i / 40;                 // a = 0 ở đỉnh nhọn, a = π ở đáy tròn
+        pts.push([x + s * 1.05 * Math.sin(a) * Math.abs(Math.sin(a / 2)) ** 1.2, y - s * (.25 + 1.25 * Math.cos(a))]);
       }
       trace(pts, { fill: o.fill === undefined ? K.second : o.fill, ...o }, true);
     };
