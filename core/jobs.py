@@ -58,11 +58,14 @@ def latest_for(episode_id: int) -> Job | None:
         return s.exec(select(Job).where(Job.episode_id == episode_id).order_by(Job.id.desc())).first()
 
 
-def _next() -> Job | None:
+def _next(uploads: bool = False) -> Job | None:
+    """Việc kế tiếp. Tải lên có luồng riêng (uploads=True) để không phải chờ một tập đang vẽ, dựng hàng chục phút."""
     with session() as s:
-        # Tải lên, rồi soạn bài, chạy trước: nhanh, có hạn giờ lên sóng, không nên chờ sau hàng chục việc dựng video.
-        job = s.exec(select(Job).where(Job.status == "queued")
-                     .order_by((Job.kind != "post_upload"), (Job.kind != "post_draft"), Job.id)).first()
+        # Soạn bài chạy trước: nhanh, có hạn giờ lên sóng, không nên chờ sau hàng chục việc dựng video.
+        job = s.exec(select(Job).where(Job.status == "queued",
+                                          (Job.kind == "post_upload") if uploads else (Job.kind != "post_upload"))
+                     # 'redo' (làm lại tập) chạy sau cùng: xong hẳn một tập rồi mới mở tập kế tiếp.
+                     .order_by((Job.kind != "post_draft"), (Job.kind == "redo"), Job.id)).first()
         if job:
             job.status = "running"
             s.add(job)
@@ -98,9 +101,9 @@ def _run(job: Job) -> None:
         s.commit()
 
 
-def _loop() -> None:
+def _loop(uploads: bool = False) -> None:
     while True:
-        job = _next()
+        job = _next(uploads)
         if job is None:
             _wake.wait(timeout=2)
             _wake.clear()
@@ -117,3 +120,4 @@ def start_worker() -> None:
             s.add(job)
         s.commit()
     threading.Thread(target=_loop, name="worker", daemon=True).start()
+    threading.Thread(target=_loop, args=(True,), name="uploader", daemon=True).start()

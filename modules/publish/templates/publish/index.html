@@ -26,11 +26,12 @@
 {% if msg %}<p class="flash">{{ msg }}</p>{% endif %}
 {% if not yt_ok %}<p class="error">YouTube chưa sẵn sàng: {{ yt_why }}. <a href="/settings#youtube">Mở Cài đặt</a> · Vẫn xuất được gói đăng tay trong mục “Sửa”.</p>{% endif %}
 
+<p><a href="/posts/dang-tay">📋 Video làm lại để tự đăng: bài viết sẵn</a></p>
 {% if related or upcoming %}<h4 class="sec-head">Việc cần làm</h4>{% endif %}
 {% if related %}
 <details class="fold">
   <summary><b>↪ Cần đặt Related video ({{ related|length }})</b>
-    <small class="muted">đặt trong YouTube Studio → video → Chi tiết → Video liên quan, xong bấm “Đã đặt”</small> <span class="tog"><span class="when-closed">xem chi tiết ▸</span><span class="when-open">thu gọn ▴</span></span></summary>
+    <small class="muted">đặt trong YouTube Studio → video → Chi tiết → Video liên quan, app tự nhận ra khi đồng bộ</small> <span class="tog"><span class="when-closed">xem chi tiết ▸</span><span class="when-open">thu gọn ▴</span></span></summary>
   <table class="fold-table small">
     <thead><tr><th style="width:9rem">Playlist</th><th style="width:3.5rem">Tập</th><th>Video (mở Studio)</th><th>Trỏ tới</th><th style="width:6.5rem"></th></tr></thead>
     <tbody>
@@ -39,7 +40,7 @@
       <td class="nowrap">{{ t.group }}</td>
       <td class="num">{{ t.n }}</td>
       <td class="cut"><a href="https://studio.youtube.com/video/{{ t.post.video_id }}/edit" target="_blank" rel="noopener" title="{{ t.post.title }}">{{ t.post.title }} ↗</a></td>
-      <td class="cut"><a href="{{ t.to.url }}" target="_blank" rel="noopener" title="{{ t.to.title }}">{{ t.to.title }}</a></td>
+      <td class="cut"><a href="{{ t.to.url }}" target="_blank" rel="noopener" title="{{ t.to.title }}">{{ t.to.title }}</a>{% if t.now %}<br><small class="muted" title="{{ t.now }}">đang gắn: {{ t.now }}</small>{% endif %}</td>
       <td><form method="post" action="/posts/{{ t.post.id }}/related-done">
         <input type="hidden" name="f" value="{{ f }}"><input type="hidden" name="video_id" value="{{ t.to.video_id }}">
         <button type="submit" class="outline secondary">Đã đặt</button></form></td>
@@ -125,8 +126,8 @@
     <div class="small related-line"><span>↪ Related</span>
       {% if rl.url %}
         {% set done = p.related_set == rl.video_id %}
-        {% if done %}<span class="badge b-da_dang" title="Bạn đã xác nhận đặt Related video này trong YouTube Studio">✓ đã đặt</span>
-        {% else %}<span class="badge b-duyet_video" title="YouTube không cho app đọc Related video: đặt trong Studio rồi bấm “✓ Đã đặt” để app ghi nhận">chưa xác nhận</span>{% endif %}
+        {% if done %}<span class="badge b-da_dang" title="Related video này đang gắn trên kênh (hoặc bạn đã bấm Đã đặt)">✓ đã đặt</span>
+        {% else %}<span class="badge b-duyet_video" title="Lần đồng bộ gần nhất chưa thấy trên kênh. Đặt trong Studio, app tự nhận ra ở lần đồng bộ sau">chưa đặt</span>{% endif %}
         <a class="cut" href="{{ rl.url }}" target="_blank" rel="noopener" title="{{ rl.title }}">{{ rl.title }}</a>
         <a href="https://studio.youtube.com/video/{{ p.video_id }}/edit" target="_blank" rel="noopener" title="Studio → Chi tiết → Video liên quan">Studio ↗</a>
         {% if not done %}<form method="post" action="/posts/{{ p.id }}/related-done" class="related-ok">

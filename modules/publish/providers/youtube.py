@@ -117,6 +117,15 @@ class YouTube:
                 raise RuntimeError("Token YouTube hết hạn: vào Cài đặt → Kết nối YouTube lại")
         return creds
 
+    def check_login(self) -> None:
+        """Ném RuntimeError nếu đăng nhập YouTube không còn dùng được (token bị thu hồi, hết hạn)."""
+        from google.auth.exceptions import RefreshError
+
+        try:
+            self._creds()
+        except RefreshError as e:
+            raise RuntimeError("Đăng nhập YouTube hết hạn: vào Cài đặt → Kết nối YouTube lại") from e
+
     def _api(self):
         from googleapiclient.discovery import build
 
@@ -387,6 +396,38 @@ class YouTube:
                             "views": int(v.get("statistics", {}).get("viewCount", 0)),
                             "url": f"https://youtube.com/shorts/{v['id']}"})
         return out
+
+
+def related_video(video_id: str) -> str | None:
+    """Mã video đang gắn ở mục "Video liên quan" của một Short; '' = chưa gắn, None = không đọc được.
+    API không trả mục này nên đọc từ trang Shorts công khai (không cần đăng nhập, không tốn hạn mức)."""
+    import gzip
+    import urllib.request
+
+    req = urllib.request.Request(f"https://www.youtube.com/shorts/{video_id}", headers={
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+        "Accept-Language": "vi", "Accept-Encoding": "gzip"})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            raw = r.read()
+            page = (gzip.decompress(raw) if r.headers.get("Content-Encoding") == "gzip" else raw).decode("utf-8", "replace")
+        m = re.search(r"ytInitialData\s*=\s*(\{.*?\});</script>", page, re.S)
+        if not m or "reelPlayerOverlayRenderer" not in m[1]:     # trang chặn, trang đồng ý cookie, đổi cấu trúc
+            return None
+        data = json.loads(m[1])
+    except (OSError, ValueError) as e:
+        log.warning("đọc Related video của %s lỗi: %s", video_id, e)
+        return None
+
+    def find(o, inside=False):
+        if isinstance(o, dict):
+            if inside and isinstance(o.get("videoId"), str) and o["videoId"] != video_id:
+                return o["videoId"]
+            return next((r for k, v in o.items() if (r := find(v, inside or k == "reelCarouselViewModel"))), "")
+        if isinstance(o, list):
+            return next((r for v in o if (r := find(v, inside))), "")
+        return ""
+    return find(data)
 
 
 def _explain(e) -> str:

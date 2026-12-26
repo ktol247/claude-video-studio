@@ -43,6 +43,8 @@ def _start():
     from modules.review.service import start_auto_retry
     start_ticker()
     start_auto_retry()
+    from modules.publish import todo
+    todo.start()          # đọc VIEC-DO.md, làm nốt việc dở
 
 
 if __name__ == "__main__":

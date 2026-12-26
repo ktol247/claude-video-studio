@@ -1,0 +1,32 @@
+{% extends layout %}
+{% block title %}Tự đăng · Xưởng video{% endblock %}
+{% block content %}
+<h1>Video làm lại để tự đăng</h1>
+<p class="muted">App không tải các video này lên và không gỡ bản đang công khai. Mỗi tập có một thư mục gồm video, ảnh bìa, phụ đề,
+  bài viết sẵn, và <b>chinh-sua/</b> (hình không tiếng, tiếng riêng). <a href="/posts">← Đăng bài</a></p>
+
+<h4>Sẵn sàng đăng ({{ ready|length }})</h4>
+{% for r in ready %}
+<article>
+  <b>Tập {{ r.ep.id }}. {{ r.post.title }}</b>
+  <div class="small muted">Thư mục: <span id="d{{ r.ep.id }}">{{ r.folder }}</span>
+    <button type="button" class="copy" data-copy="#d{{ r.ep.id }}">Sao chép</button></div>
+  {% if r.old %}<div class="small">Bản đang trên kênh: <a href="{{ r.old.url }}" target="_blank" rel="noopener">{{ r.old.title }}</a> · {{ r.old.views or 0 }} xem</div>{% endif %}
+  {% set pk = r.pack %}{% set open_ = false %}{% include "publish/_manual.html" %}
+</article>
+{% else %}<p class="muted">Chưa có tập nào xong.</p>{% endfor %}
+
+<h4>Đang làm và chờ làm ({{ waiting|length }})</h4>
+<table class="small">
+  <thead><tr><th>Tập</th><th>Video đang trên kênh</th><th>Lượt xem</th><th>Tình trạng</th></tr></thead>
+  <tbody>
+  {% for r in waiting %}
+  <tr><td>{{ r.ep.id }}</td><td>{% if r.old %}<a href="{{ r.old.url }}" target="_blank" rel="noopener">{{ r.old.title }}</a>{% else %}{{ r.ep.title }}{% endif %}</td>
+    <td>{{ r.old.views or 0 if r.old else '' }}</td><td>{{ (r.job.message or 'Đang làm') if r.job.status == 'running' else 'Chờ' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if posted %}<h4>Bạn đã đăng ({{ posted|length }})</h4>
+<ul>{% for r in posted %}<li>Tập {{ r.ep.id }}. <a href="{{ r.post.url }}" target="_blank" rel="noopener">{{ r.post.title }}</a></li>{% endfor %}</ul>{% endif %}
+{% endblock %}

@@ -3,9 +3,11 @@
 __pycache__/
 studio.db
 studio.db-*
+VIEC-DO.md
 client_secret*.json
 token*.json
 episodes/*/
 tmp/
 .venv-align/
 libs/
+dang-tay/

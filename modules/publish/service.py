@@ -5,6 +5,7 @@ Trang Đăng bài là danh sách mọi tập đã có video (kể cả bài đã
 Tự đăng chạy nền qua việc 'post_upload'. Bật `publish.auto` thì bài soạn xong tự xếp vào khung giờ trống kế tiếp.
 """
 import json
+import shutil
 import re
 import logging
 import threading
@@ -17,6 +18,7 @@ from core import config, events, jobs, registry
 from core.db import session
 from core.models import Asset, Episode, Idea, Job, Post, now
 from core.util import claude, extract_json
+from modules.publish import redo
 from modules.render import service as render_service
 
 log = logging.getLogger("publish")
@@ -127,7 +129,7 @@ def draft(job_id, episode_id, progress):
             redraft = True
         else:
             post, redraft = fresh, False
-            post.publish_at = next_slot(after=_chain_after(ep.id))
+            post.publish_at = redo.slot_for(ep) or next_slot(after=_chain_after(ep.id))
         s.add(post)
         row = s.get(Episode, ep.id)
         if row.status in ("soan_bai", "duyet_video", "loi"):
@@ -135,11 +137,20 @@ def draft(job_id, episode_id, progress):
             s.add(row)
         s.commit()
         s.refresh(post)
+    if redo.manual(ep.id):
+        progress(100, f"Đã soạn bài, để sẵn cho bạn tự đăng: {export_manual(post.id)}")
+        return
     progress(100, "Đã soạn bài, đang tạm hoãn: không tự đăng" if held else "Đã soạn bài")
-    if not redraft and not held and config.get("publish.auto", False):
+    if (not redraft or (redo.info(ep) and post.status == "nhap")) and not held and may_upload(ep.id):
         try:
             msg = auto_upload(post.id)
         except RuntimeError as e:  # chưa kết nối YouTube…: bài vẫn nằm ở trang Đăng bài để đăng tay
+            if redo.info(ep):            # bản làm lại: chờ, ticker tự tải khi kết nối lại
+                with session() as s:
+                    row = s.get(Post, post.id)
+                    row.status, row.notes = "cho_tai", f"Chờ tải lên: {e}"
+                    s.add(row)
+                    s.commit()
             progress(100, f"Đã soạn bài, chưa tự đăng được: {e}")
             return
         progress(100, f"Đã soạn bài. {msg}")
@@ -149,6 +160,9 @@ def draft(job_id, episode_id, progress):
 # Mỗi bài tải lên tốn ~2.150 đơn vị (video 1.600, phụ đề 400, ảnh bìa, playlist, bình luận ~150) trên 10.000/ngày.
 # Hạn mức về 0 lúc 0 giờ giờ Thái Bình Dương (lấy cố định UTC-8 ≈ 15h giờ Việt Nam).
 PACIFIC = timezone(timedelta(hours=-8))
+
+
+QUOTA_DAY, UPLOAD_COST = 10_000, 2_260      # 2.150 cho bài mới + ~110 gỡ lịch bản cũ khi làm lại
 
 
 def quota_day_start() -> datetime:
@@ -168,23 +182,36 @@ def quota_left() -> int:
     blocked = config.get("publish.quota_hit")       # đã gặp quotaExceeded trong ngày hạn mức này
     if blocked and datetime.fromisoformat(blocked) >= quota_day_start():
         return 0
-    return max(0, int(config.get("publish.uploads_per_day", 4)) - uploads_today())
+    # luôn chừa publish.quota_reserve đơn vị cho đồng bộ kênh, sửa mô tả, phụ đề…
+    fits = (QUOTA_DAY - int(config.get("publish.quota_reserve", 1000))) // UPLOAD_COST
+    return max(0, min(int(config.get("publish.uploads_per_day", 4)), fits) - uploads_today())
+
+
+def may_upload(episode_id: int) -> bool:
+    """App được tự tải tập này: "Tự đăng" đang bật, hoặc bạn đã cho riêng tập đó (publish.allow) trong lúc tạm ngừng.
+    Bản làm lại của video đang công khai thì không bao giờ: bạn tự đăng."""
+    if redo.manual(episode_id):
+        return False
+    return bool(config.get("publish.auto", False)) or episode_id in (config.get("publish.allow") or [])
 
 
 def auto_upload(post_id: int) -> str:
     """Tự đăng một bài: tải lên YouTube ngay (YouTube tự công khai đúng giờ hẹn) nếu còn hạn mức trong ngày,
     hết hạn mức thì để 'cho_tai', ticker tải tiếp sau khi hạn mức về lại."""
-    _youtube()
+    _youtube().check_login()
     with session() as s:
         p = s.get(Post, post_id)
+        mine = redo.info(s.get(Episode, p.episode_id)).get("old", [])      # bản cũ của chính tập này nhường giờ cho bản làm lại
         clash = p.publish_at is not None and s.exec(select(Post).where(
-            Post.id != post_id, Post.publish_at == p.publish_at,
+            Post.id != post_id, Post.id.not_in(mine), Post.publish_at == p.publish_at,
             Post.status.in_(["cho_tai", "dang_tai", "da_hen_gio"]))).first() is not None
         if not p.publish_at or _aware(p.publish_at) <= now() + timedelta(minutes=15) or clash:
             # chưa có giờ, giờ đã lỡ, hoặc trùng giờ với bài khác (vd. soạn lúc bài kia đang lỗi): lấy khung trống kế tiếp
             p.publish_at = next_slot(exclude_post=post_id, after=_chain_after(p.episode_id))
         at = _aware(p.publish_at)
-        if quota_left() <= 0:
+        sooner = sum(1 for w in s.exec(select(Post).where(Post.status == "cho_tai", Post.id != post_id))
+                     if w.publish_at and _aware(w.publish_at) < at and may_upload(w.episode_id)) if at else 0
+        if quota_left() <= sooner:              # hết lượt hôm nay, hoặc phải nhường các bài lên sóng sớm hơn
             p.status = "cho_tai"
             s.add(p)
             s.commit()
@@ -532,7 +559,8 @@ def _drop_stale_drafts() -> int:
     with session() as s:
         posts = list(s.exec(select(Post)))
         live = {p.episode_id for p in posts if p.video_id and p.status in LIVE}
-        stale = [p for p in posts if p.episode_id in live and not p.video_id and p.status in PENDING]
+        keep = redo.redoing()
+        stale = [p for p in posts if p.episode_id in live - keep and not p.video_id and p.status in PENDING]
         for p in stale:
             s.delete(p)
         s.commit()
@@ -602,7 +630,7 @@ def sync_channel() -> str:
             if scheduled:
                 p.status, p.publish_at = "da_hen_gio", at
                 ep = s.get(Episode, p.episode_id)
-                if ep.status != "da_dang":
+                if ep.status != "da_dang" and not redo.is_old(p):
                     ep.status, ep.updated_at = "da_hen_gio", now()
                     s.add(ep)
             elif hidden and p.status != "tam_hoan":
@@ -802,6 +830,54 @@ def _post_url(post_id: int) -> str:
 SOURCES_HEAD = "Nguồn tham khảo:"
 
 
+def export_manual(post_id: int) -> str:
+    """Bản làm lại bạn tự đăng: gom video, ảnh bìa, phụ đề, bài viết sẵn (và hình, tiếng tách rời để chỉnh sửa) vào dang-tay/."""
+    with session() as s:
+        post = s.get(Post, post_id)
+        ep = s.get(Episode, post.episode_id)
+        post.publish_at = None               # bạn tự chọn giờ: không chiếm khung lịch của các tập app đăng
+        post.status = "da_xuat"
+        s.add(post)
+        s.commit()
+        s.refresh(post)
+    files = _files(ep, post)
+    out = config.ROOT / "dang-tay" / ep.dir
+    out.mkdir(parents=True, exist_ok=True)
+    renders = files["video.mp4"].parent
+    for name, src in {**files, "chinh-sua/hinh-khong-tieng.mp4": renders / "picture.mp4",
+                      "chinh-sua/tieng.wav": renders / "mix.wav"}.items():
+        if src.exists():
+            (out / name).parent.mkdir(exist_ok=True)
+            shutil.copy2(src, out / name)
+    pk = manual_pack(ep, post, names=_playlist_names() if post.playlist_id else None)
+    other = "\n".join(pk["title_options"][1:])
+    (out / "bai-dang.txt").write_text("\n\n".join(f"{k}\n{v}" for k, v in (
+        ("TIÊU ĐỀ", pk["title"]), ("TIÊU ĐỀ KHÁC", other), ("MÔ TẢ", pk["description"]), ("THẺ", pk["tags"]),
+        ("BÌNH LUẬN (đăng rồi ghim)", pk["comment"]), ("PLAYLIST", pk["playlist"])) if v) + "\n", encoding="utf-8")
+    return str(out)
+
+
+def manual_list() -> dict:
+    """Trang /posts/dang-tay: tập đã sẵn sàng, tập bạn đã đăng, tập còn đang làm."""
+    with session() as s:
+        busy = {j.episode_id: j for j in s.exec(select(Job).where(Job.status.in_(["queued", "running"])).order_by(Job.id.desc()))}
+        public = set(s.exec(select(Post.episode_id).where(Post.status == "da_dang", Post.video_id != "")))
+        eps = {e.id: e for e in s.exec(select(Episode).where(Episode.id.in_(public)))}
+    names, ready, posted, waiting = _playlist_names(), [], [], []
+    for eid, ep in sorted(eps.items()):
+        old = redo.info(ep).get("old", [])
+        fresh = next((p for p in _posts_of(eid) if p.id not in old and p.status != "da_xoa"), None) if old else None
+        now_ = next((p for p in _posts_of(eid) if p.status == "da_dang" and (not old or p.id in old)), None)
+        if eid in busy:
+            waiting.append({"ep": ep, "job": busy[eid], "old": now_})
+        elif fresh and redo.manual(eid):
+            row = {"ep": ep, "old": now_, "post": fresh, "pack": manual_pack(ep, fresh, names=names),
+                   "folder": str(config.ROOT / "dang-tay" / ep.dir)}
+            (posted if fresh.video_id else ready).append(row)
+    waiting.sort(key=lambda r: (r["job"].status != "running", r["job"].kind == "redo", r["job"].id))
+    return {"ready": ready, "posted": posted, "waiting": waiting}
+
+
 def _question_comment(ep: Episode) -> str:
     """Bình luận đầu tiên của kênh: CHỈ câu hỏi mời người xem trả lời (nguồn tham khảo nằm trong mô tả)."""
     return (ep.script.get("comment") or "").strip()
@@ -881,12 +957,13 @@ def upload(job_id, episode_id, progress):
     post.publish_at = _aware(post.publish_at)
     post.description = _with_sources(post.description, ep)     # nguồn tham khảo nằm trong mô tả, không bình luận
     try:
+        redo.before_upload(_youtube(), ep)
         url = _youtube().publish(post, _files(ep, post), config.EPISODES / ep.dir, progress=progress,
                                  sources_comment=_question_comment(ep) if config.get("publish.sources_comment", True) else "")
     except Exception as e:  # noqa: BLE001  (lỗi đăng không làm hỏng tập: bài chuyển 'loi', bấm đăng lại được)
         log.exception("đăng lỗi")
         hit = any(k in str(e) for k in ("quotaExceeded", "uploadLimitExceeded"))
-        quota = hit and config.get("publish.auto", False)
+        quota = hit and may_upload(episode_id)
         if hit and not quota:   # chuỗi đăng ngay: ghi lại để chờ hạn mức về rồi tự thử lại
             from core.db import write_setting
             write_setting("publish.quota_hit", now().isoformat())
@@ -919,9 +996,6 @@ def upload(job_id, episode_id, progress):
 
 
 # ---- chuỗi đăng ngay theo thứ tự ----
-SERIES_PER_DAY = 4      # ~2.150 đơn vị/video trên 10.000 đơn vị hạn mức API mỗi ngày
-
-
 def series_episodes(group: str) -> list[Episode]:
     """Các tập của một nhóm ý tưởng theo thứ tự tập (bỏ tập đã hủy)."""
     with session() as s:
@@ -935,8 +1009,7 @@ def _publish_series_now() -> None:
     groups = config.get("publish.series_now") or []
     if not groups or not (registry.providers("publish").get("youtube") and _youtube_ok()):
         return
-    blocked = config.get("publish.quota_hit")
-    if (blocked and datetime.fromisoformat(blocked) >= quota_day_start()) or uploads_today() >= SERIES_PER_DAY:
+    if quota_left() <= 0:
         return
     for group in groups:
         for ep in series_episodes(group):
@@ -1024,15 +1097,54 @@ def related_todo() -> list[dict]:
     names = _playlist_names()
     with session() as s:
         posts = list(s.exec(select(Post).where(Post.playlist_id != "", Post.video_id != "", Post.status.in_(LIVE))))
+        public = {p.video_id: p.title for p in s.exec(select(Post).where(Post.video_id != "", Post.status == "da_dang"))}
     out = []
     for p in posts:
         with session() as s:
             ep = s.get(Episode, p.episode_id)
         hint = related_hint(ep, p)
-        if hint and hint["video_id"] and p.related_set != hint["video_id"]:
+        # cả hai phải công khai: Studio không cho chọn video chưa lên sóng
+        if hint and hint["video_id"] in public and p.video_id in public and p.related_set != hint["video_id"]:
             out.append({"post": p, "n": hint["self_n"], "total": hint["total"],
-                        "group": names.get(p.playlist_id, p.playlist_id), "to": hint})
+                        "group": names.get(p.playlist_id, p.playlist_id), "to": hint,
+                        "now": public.get(p.related_set, p.related_set)})
     return sorted(out, key=lambda r: (r["group"], r["n"]))
+
+
+_related_lock = threading.Lock()
+
+
+def sync_related(everything: bool = False) -> int:
+    """Đọc Related video đang gắn trên kênh rồi ghi vào bài. Thường chỉ đọc các video app tưởng là chưa gắn;
+    everything=True đọc mọi video công khai (nút Đồng bộ). Trả về số bài đổi."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from modules.publish.providers.youtube import related_video
+
+    if not _related_lock.acquire(blocking=False):
+        return 0
+    try:
+        if everything:
+            with session() as s:
+                todo = [(p.id, p.video_id) for p in s.exec(select(Post).where(Post.video_id != "", Post.status == "da_dang"))]
+        else:
+            todo = [(t["post"].id, t["post"].video_id) for t in related_todo()]
+        with ThreadPoolExecutor(5) as pool:
+            got = list(pool.map(lambda t: related_video(t[1]), todo))
+        changed = 0
+        with session() as s:
+            for (pid, vid), found in zip(todo, got):
+                p = s.get(Post, pid)
+                if found is None or p is None or p.video_id != vid or p.related_set == found:
+                    continue
+                p.related_set = found
+                s.add(p)
+                changed += 1
+            s.commit()
+        log.info("Related video: đọc %s video, %s không đọc được, %s thay đổi", len(todo), got.count(None), changed)
+        return changed
+    finally:
+        _related_lock.release()
 
 
 def mark_related(post_id: int, video_id: str) -> None:
@@ -1051,11 +1163,11 @@ def _sync_scheduled() -> None:
     except Exception as e:  # noqa: BLE001
         log.warning("Đăng chuỗi lỗi: %s", e)
     with session() as s:
-        on_channel = set(s.exec(select(Post.episode_id).where(Post.video_id != "", Post.status.in_(LIVE))))
+        on_channel = set(s.exec(select(Post.episode_id).where(Post.video_id != "", Post.status.in_(LIVE)))) - redo.redoing()
         waiting = sorted((p for p in s.exec(select(Post).where(Post.status == "cho_tai"))
                           if p.episode_id not in on_channel),               # tập đã có video trên kênh: không tải bản trùng
                          key=lambda p: _aware(p.publish_at) or now())       # bài lên sóng sớm tải trước
-        upload_due = [p.id for p in waiting]
+        upload_due = [p.id for p in waiting if may_upload(p.episode_id)]   # đang tạm ngừng tự đăng: các bài khác nằm yên
     for pid in upload_due[:quota_left()]:
         try:
             auto_upload(pid)
@@ -1182,7 +1294,10 @@ def auto_sync(max_age_min: int | None = None) -> str:
     if not _sync_lock.acquire(blocking=False):    # đang đồng bộ ở luồng khác
         return ""
     try:
-        return sync_channel()
+        text = sync_channel()
+        # chạy nền: đọc vài chục trang mất chừng nửa phút, không bắt trang Đăng bài phải chờ
+        threading.Thread(target=sync_related, args=(max_age_min == 0,), name="related", daemon=True).start()
+        return text + (", đang đọc Related video (tải lại trang sau nửa phút)" if max_age_min == 0 else "")
     except Exception as e:  # noqa: BLE001  (mất mạng, hết hạn mức: trang vẫn mở, lần sau thử lại)
         log.warning("Tự đồng bộ kênh lỗi: %s", e)
         return f"Chưa đồng bộ được với kênh: {e}"
@@ -1210,7 +1325,8 @@ def mark_posted(post_id: int, url: str) -> None:
         ep = s.get(Episode, p.episode_id)
         idea = s.get(Idea, ep.idea_id)
         p.status, p.url = "da_dang", url.strip()
-        ep.status, ep.updated_at = "da_dang", now()
+        if not redo.is_old(p):           # bản cũ lên sóng khi đang làm lại: không đụng trạng thái của tập
+            ep.status, ep.updated_at = "da_dang", now()
         idea.status = "da_dang"
         s.add_all([p, ep, idea])
         s.commit()

@@ -51,6 +51,12 @@ def index(request: Request, msg: str = "", f: str = "", pl: str = "", g: str = "
                 upcoming=service.schedule_overview(), last_sync=service.last_sync(), related=service.related_todo(), yt_ok=yt_ok, yt_why=yt_why, slot=service.next_slot())
 
 
+@router.get("/posts/dang-tay")
+def by_hand(request: Request):
+    """Bản làm lại của các video đang công khai: bài viết sẵn để bạn tự đăng."""
+    return page(request, "publish/by_hand.html", nav="posts", **service.manual_list())
+
+
 @router.post("/posts/ep/{eid}")
 def act(eid: int, action: str = Form(...), f: str = Form(""),
         title: str | None = Form(None), description: str | None = Form(None), tags: str | None = Form(None),

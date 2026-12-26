@@ -32,6 +32,8 @@ render:
   width: 1080
   height: 1920
   fps: 30
+  layout: full                # full = hình phủ kín khung dọc (từ 25/12/2026) | box = ô 900×560 kiểu cũ
+  self_review: true           # Claude xem lại khung hình đã vẽ và tự sửa trước khi dựng
   illustration_model: opus    # model Claude vẽ hình minh họa cho lemo_*
 
 review:
@@ -42,7 +44,8 @@ publish:
   slots: ["12:00", "20:00"]   # khung giờ đăng; bài mới tự vào khung trống kế tiếp
   days: [0, 1, 2, 3, 4, 5, 6]   # 0 = thứ 2 … 6 = chủ nhật
   lead_minutes: 60            # khung giờ sớm nhất cách bây giờ bao lâu
-  uploads_per_day: 4          # tự tải lên tối đa bao nhiêu video mỗi ngày hạn mức API (~2.150/10.000 đơn vị mỗi video)
+  uploads_per_day: 4          # tự tải lên tối đa bao nhiêu video mỗi ngày hạn mức API (~2.260/10.000 đơn vị mỗi video)
+  quota_reserve: 1000         # luôn chừa lại từng này đơn vị hạn mức mỗi ngày (với 1000: thực tế tối đa 3 video/ngày)
   privacy: public             # public | unlisted | private
   sources_comment: true       # đăng bình luận liệt kê nguồn tham khảo
   playlists: {}               # nhóm ý tưởng → ID playlist
