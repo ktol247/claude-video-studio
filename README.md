@@ -140,6 +140,16 @@ Trang **Đăng bài** gom mọi video của kênh:
   - **Lọc** theo trạng thái hoặc playlist; bật **Gom theo playlist** để xem theo từng playlist, đúng thứ tự tập.
 - Mỗi video: đổi giờ hẹn, **tạm hoãn** (3 ngày, 7 ngày, vô thời hạn), đổi playlist, sửa tiêu đề và mô tả.
 
+### Làm lại video cũ
+
+Nói với Claude: *"Làm lại tập 12"* (viết và vẽ lại), hoặc *"Dựng lại hình tập 12 theo kiểu mới"* (giữ kịch bản và giọng). Bản cũ luôn được sao lưu.
+
+- Video **đang hẹn giờ**: app gỡ lịch bản cũ rồi tải bản mới lên thay, giữ giờ hẹn nếu còn kịp.
+- Video **đang công khai**: app không gỡ và không tự đăng. Trang **Đăng bài → Video làm lại để tự đăng** có sẵn tiêu đề, mô tả, thẻ để
+  sao chép; thư mục `dang-tay/` có video, ảnh bìa, phụ đề, cùng hình và tiếng tách riêng để bạn chỉnh sửa.
+
+App tải lên tối đa 3 video mỗi ngày và luôn chừa một phần hạn mức YouTube API. Đang làm dở mà tắt máy: lần mở sau app đọc `VIEC-DO.md` và làm tiếp.
+
 ## Lần sau mở app
 
 Mở PowerShell / Terminal rồi gõ:
