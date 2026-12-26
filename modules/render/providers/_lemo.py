@@ -40,7 +40,7 @@ def _ensure_sh() -> None:
 
 
 _ensure_sh()
-BOX_W, BOX_H = 900, 560
+BOX_W, BOX_H = 1080, 1920      # bố cục 'full': hình phủ kín khung dọc (render.layout trong config.yaml)
 
 
 def lib() -> Path:
@@ -97,7 +97,7 @@ class LemoRenderer:
         content = {
             "W": inp.width, "H": inp.height, "dur": round(inp.duration, 3), "style": self.style,
             "title": inp.title, "safety": inp.safety, "trial": inp.trial, "channel": inp.channel,
-            "seed": inp.episode_id * 7919 + 13, "scenes": scenes, "cues": subtitle_cues(inp.scenes, words=inp.words), "words": inp.words,
+            "layout": config.get("render.layout", "full"), "seed": inp.episode_id * 7919 + 13, "scenes": scenes, "cues": subtitle_cues(inp.scenes, words=inp.words), "words": inp.words,
         }
         (page / "content.json").write_text(json.dumps(content, ensure_ascii=False, indent=1), encoding="utf-8")
         return page, content
@@ -106,12 +106,17 @@ class LemoRenderer:
     def illustrations(self, inp: RenderInput, page: Path, content: dict, progress: Progress) -> str:
         key = hashlib.sha1(json.dumps([[s["id"], s["voice"], s["visual"], round(s["t1"] - s["t0"], 1)]
                                        for s in content["scenes"]], ensure_ascii=False).encode()).hexdigest()[:12]
+        if content["layout"] == "full":
+            key = "full-" + key          # hình vẽ cho khung kín không dùng lẫn với hình của ô 900×560 cũ
         cache = inp.out_dir.parent.parent / "illustrations"
         cache.mkdir(exist_ok=True)
-        cached = cache / f"scenes-{key}.js"
+        cached, draft = cache / f"scenes-{key}.js", cache / f"scenes-{key}.nhap.js"
         if cached.exists():
             shutil.copy2(cached, page / "scenes.js")
             return "Dùng lại hình minh họa đã vẽ cho kịch bản này"
+        if draft.exists():          # đã vẽ xong, chỉ còn bước tự soát
+            shutil.copy2(draft, page / "scenes.js")
+            return self._finish(inp, page, content, cache, draft, cached, "Hình minh họa đã vẽ", progress)
         if not shutil.which("claude"):
             (page / "scenes.js").write_text("// chưa có Claude: các cảnh hiện mô tả hình\n", encoding="utf-8")
             return "Không có Claude: cảnh hiện mô tả hình thay cho hình vẽ"
@@ -135,12 +140,60 @@ class LemoRenderer:
         if bad:
             code += "\n" + "\n".join(f"delete ILLU[{json.dumps(b)}];" for b in bad)
         (page / "scenes.js").write_text(code, encoding="utf-8")
-        shutil.copy2(page / "scenes.js", cached)
-        return f"Hình minh họa: {len(content['scenes']) - len(bad)}/{len(content['scenes'])} cảnh" + (
+        shutil.copy2(page / "scenes.js", draft)
+        note = f"Hình minh họa: {len(content['scenes']) - len(bad)}/{len(content['scenes'])} cảnh" + (
             f" (cảnh {', '.join(bad)} hiện mô tả hình)" if bad else "")
+        return self._finish(inp, page, content, cache, draft, cached, note, progress)
+
+    def _finish(self, inp, page: Path, content: dict, cache: Path, draft: Path, cached: Path, note: str, progress: Progress) -> str:
+        """Tự soát: Claude xem khung hình thật của bản nháp rồi sửa code. Bước này lỗi thì dùng nguyên bản nháp."""
+        if content["layout"] == "full" and config.get("render.self_review", True):
+            progress(22, "Claude đang tự soát hình đã vẽ")
+            code = draft.read_text(encoding="utf-8")
+            try:
+                better = self._review(inp, page, content, cache, code)
+                report = self._validate(page, better)
+                if report["errors"] or report["missing"]:
+                    raise RuntimeError(f"bản sửa lỗi: {report}"[:300])
+                note += ", đã tự soát"
+            except Exception as e:  # noqa: BLE001
+                (page / "scenes.js").write_text(code, encoding="utf-8")
+                note += f", tự soát không xong ({str(e)[:200]})"
+                return note           # chưa ghi bản chính thức: lần dựng sau soát lại
+        shutil.copy2(page / "scenes.js", cached)
+        return note
+
+    def _review(self, inp: RenderInput, page: Path, content: dict, cache: Path, code: str) -> str:
+        shots = cache / "soat"
+        shutil.rmtree(shots, ignore_errors=True)
+        shots.mkdir()
+        times = [f"{s['t0'] + (s['t1'] - s['t0']) * f:.2f}" for s in content["scenes"] for f in (.02, .4, .85)]
+        run(["node", "core/render/still.mjs", page.as_posix(), *times, "--size", f"{inp.width}x{inp.height}",
+             "--out", shots.as_posix(), "--prefix", "t_"], cwd=lib(), timeout=900)
+        files = sorted(shots.glob("t_*.jpg"), key=lambda p: float(p.stem[2:]))
+        sheets = []
+        for n in range(0, len(files), 12):          # mỗi tấm 4 cảnh × 3 thời điểm
+            part, sheet = files[n:n + 12], shots / f"tam{n // 12 + 1}.jpg"
+            args = [a for f in part for a in ("-i", f)]
+            graph = "".join(f"[{i}:v]scale=360:-1[v{i}];" for i in range(len(part))) + "".join(f"[v{i}]" for i in range(len(part)))
+            layout = "|".join(f"{(i % 6) * 360}_{(i // 6) * 640}" for i in range(len(part)))
+            run(["ffmpeg", "-y", "-v", "error", *args, "-filter_complex", f"{graph}xstack=inputs={len(part)}:layout={layout}:fill=black[o]",
+                 "-map", "[o]", sheet])
+            ids = [s["id"] for s in content["scenes"]][n // 3:n // 3 + 4]
+            sheets.append(f"- {sheet.as_posix()} : cảnh {', '.join(ids)} (trái sang phải, trên xuống dưới; mỗi cảnh 3 khung: đầu, giữa, gần cuối)")
+        rules = Template((PAGE / "prompt.md").read_text(encoding="utf-8")).render(scenes=content["scenes"], W=BOX_W, H=BOX_H)
+        ask = (rules + "\n\n## Việc bây giờ: SOÁT VÀ SỬA bản đã vẽ\n\nDùng công cụ Read mở TẤT CẢ các tấm ảnh chụp khung hình thật sau:\n"
+               + "\n".join(sheets) + "\n\nSoi từng cảnh theo các quy tắc trên, nhất là mục \"Lỗi hay gặp\": vật chính nhỏ hoặc mỏng, khung trống, "
+               "chữ hay nhãn đè lên mặt hoặc lên nhau, nửa dưới một màu, cảnh gần như đứng im, hình không khớp lời đọc, sai vật lý. "
+               "Cảnh s1 quan trọng nhất: phải khiến người lướt dừng lại. Sửa mọi lỗi thấy được, giữ nguyên cảnh đã tốt.\n"
+               "Trả lời bằng MỘT khối ```js chứa TOÀN BỘ code sau khi sửa (đủ mọi cảnh), không giải thích.\n\nCode hiện tại:\n\n```js\n" + code + "\n```")
+        better = self._ask(ask, cache)
+        if len(better) < len(code) * .6:
+            raise RuntimeError("bản sửa thiếu code")
+        return better
 
     def _ask(self, prompt: str, cwd: Path) -> str:
-        reply = claude(prompt, model=config.get("render.illustration_model", "opus"), cwd=cwd, timeout=900)
+        reply = claude(prompt, model=config.get("render.illustration_model", "opus"), cwd=cwd, timeout=1800)
         m = re.search(r"```(?:js|javascript)?\s*(.*?)```", reply, re.S)
         return (m.group(1) if m else reply).strip()
 

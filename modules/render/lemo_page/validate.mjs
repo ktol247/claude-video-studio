@@ -34,7 +34,7 @@ try {
 }
 
 if (!out.errors._file) {
-  sandbox.K = sandbox.makeKit(noop, 'flat', { W: 900, H: 560 });
+  sandbox.K = sandbox.makeKit(noop, 'flat', D.layout === 'full' ? { W: 1080, H: 1920, cy: 800, safe: [440, 1170] } : { W: 900, H: 560 });
   for (const s of D.scenes) {
     if (typeof sandbox.ILLU[s.id] !== 'function') { out.missing.push(s.id); continue; }
     const d = s.t1 - s.t0;

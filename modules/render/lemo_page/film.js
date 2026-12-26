@@ -13,6 +13,9 @@
 
   // ——— bố cục khổ dọc 1080×1920, chừa vùng bị che của Shorts (trên 250, dưới 670, phải 120) ———
   const L = { prog: 272, title: 318, safety: 368, box: { x: 90, y: 410, w: 900, h: 560 }, screen: 1040, subBottom: 1245 };
+  // Bố cục 'full' (content.layout, từ 25/12/2026): hình phủ kín khung, chữ lớn ở trên, phụ đề giữ chỗ cũ; vật chính nằm giữa y 440–1170.
+  const FULL = { prog: 236, box: { x: 0, y: 0, w: 1080, h: 1920 }, screen: 330, safety: 1385, cy: 800, safe: [440, 1170] };
+  const full = () => D.layout === 'full';
 
   function font(w, s) { return `${w} ${s}px ${FONT}`; }
   function wrap(txt, maxW, f) {
@@ -130,6 +133,17 @@
       rrect(x0 + k * (w + gap), L.prog, w, 10, 5); ctx.fill();
       if (f > 0) { ctx.fillStyle = S.accent; rrect(x0 + k * (w + gap), L.prog, Math.max(10, w * f), 10, 5); ctx.fill(); }
     }
+    if (full()) {
+      if (D.trial) { ctx.font = font(800, 26); ctx.textAlign = 'right'; ctx.fillStyle = '#c8363a'; ctx.fillText('BẢN THỬ', 960, L.prog - 14); }
+      if (D.safety) {
+        const fs = fitSize(D.safety, 760, 700, 28, 20);
+        ctx.font = font(700, fs); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        const tw = ctx.measureText(D.safety).width + 56;
+        ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = S.paper; rrect(W / 2 - tw / 2, L.safety - 26, tw, 48, 24); ctx.fill(); ctx.restore();
+        ctx.fillStyle = S.safetyFg || '#8a3300'; ctx.fillText(D.safety, W / 2, L.safety + 8);
+      }
+      return;
+    }
     const ts = fitSize(D.title, 860, 700, 40, 28);
     ctx.font = font(700, ts); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.save(); glow(S.title); ctx.fillStyle = S.title; ctx.fillText(D.title, W / 2, L.title + 12); ctx.restore();
@@ -163,12 +177,12 @@
   // ——— hình minh họa của cảnh ———
   function illustration(t, i) {
     const s = D.scenes[i], b = L.box, u = t - s.t0, d = s.t1 - s.t0;
-    const a = eo(seg(u, 0, .35)) * (i === D.scenes.length - 1 ? 1 : 1 - eio(seg(u, d - .22, d)));
+    const a = full() ? 1 : eo(seg(u, 0, .35)) * (i === D.scenes.length - 1 ? 1 : 1 - eio(seg(u, d - .22, d)));   // full: cắt thẳng, không có khung trống
     ctx.save();
     ctx.globalAlpha = a;
-    frame(b);
+    if (!full()) frame(b);
     ctx.save();
-    rrect(b.x, b.y, b.w, b.h, S.card === 'card' ? 36 : S.card === 'flatcard' ? 8 : 0); ctx.clip();
+    rrect(b.x, b.y, b.w, b.h, full() ? 0 : S.card === 'card' ? 36 : S.card === 'flatcard' ? 8 : 0); ctx.clip();
     ctx.translate(b.x, b.y);
     K.u = Math.max(0, u); K.d = d;
     const fn = window.ILLU && window.ILLU[s.id];
@@ -207,12 +221,15 @@
         const p = back(seg(u, .2 + wi * .07, .55 + wi * .07)), ww = ctx.measureText(w).width;
         ctx.save(); ctx.globalAlpha = clamp(p) * (1 - out);
         ctx.translate(x + ww / 2, y + (1 - p) * 30); ctx.textAlign = 'center';
+        if (full()) {                        // chữ nằm trên hình: viền màu giấy để luôn đọc được
+          ctx.lineJoin = 'round'; ctx.strokeStyle = S.bg; ctx.lineWidth = size * .28; ctx.strokeText(w, 0, 0);
+        }
         ctx.fillStyle = S.ink; glow(S.accent);
         ctx.fillText(w, 0, 0); ctx.restore();
         x += ww + sp; wi++;
       }
     });
-    if (S.underline) {                       // gạch chân bút dạ / phấn dưới dòng chữ lớn cuối
+    if (S.underline && !full()) {                       // gạch chân bút dạ / phấn dưới dòng chữ lớn cuối
       const p = eo(seg(u, .5, 1.1));
       const base = L.screen + (lines.length - 1) * size * 1.12 + (lines.length === 1 ? size * .5 : 0) + 24;
       ctx.save(); ctx.globalAlpha = 1 - out; ctx.strokeStyle = S.accent; ctx.lineWidth = 8; ctx.lineCap = 'round';
@@ -297,8 +314,9 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
     background(t);
-    header(t, i);
+    if (!full()) header(t, i);
     illustration(t, i);
+    if (full()) header(t, i);
     screenText(t, i);
     subtitle(t);
     if (OVERLAY) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(OVERLAY, 0, 0); }
@@ -309,7 +327,8 @@
     W = cv.width = D.W; H = cv.height = D.H;
     ctx = cv.getContext('2d');
     S = { ...KIT_STYLES[D.style] || KIT_STYLES.flat };
-    K = makeKit(ctx, D.style, { W: L.box.w, H: L.box.h, font: FONT });
+    if (full()) Object.assign(L, FULL);
+    K = makeKit(ctx, D.style, { W: L.box.w, H: L.box.h, font: FONT, cy: full() ? L.cy : 0, safe: full() ? L.safe : null });
     OVERLAY = makeOverlay();
     await Promise.all(['500 38px', '600 38px', '700 38px', '800 72px'].map(s => document.fonts.load(`${s} ${FONT}`)).concat(document.fonts.load(`800 76px "Baloo 2"`, 'Ăâđ')));
     await document.fonts.ready;

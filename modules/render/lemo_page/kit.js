@@ -15,7 +15,7 @@
   const TAU = Math.PI * 2;
 
   // Phong cách = màu + chất nét (cho hình minh họa) + cách trình bày trang (film.js đọc các khóa page*).
-  //   hand: nét run tay · glow: nét phát sáng · chalk: nét phấn rỗ · hatch: tô bằng nét gạch chéo (tranh khắc)
+  //   hand: nét run tay · glow: nét phát sáng · chalk: nét phấn rỗ · hatch: tô khối có sáng tối chéo (tranh khắc)
   //   card: 'card' (thẻ bo góc có bóng) · 'plate' (khung in hai nét) · 'none' (vẽ thẳng lên nền)
   //   bgKind: kiểu nền · overlay: lớp chất liệu phủ toàn khung · track/title/sub*: màu thanh tiến độ, tiêu đề, phụ đề
   const STYLES = {
@@ -41,8 +41,8 @@
     // In risograph (lemo-opuscar/styles/risograph): giấy #F6F1E6, mực xanh Riso #0078BF, hồng huỳnh quang #FF48B0, vàng #FFE800, lưới chấm
     risograph: { water: '#0078BF', dirty: '#8a6a3a', bg: '#F6F1E6', paper: '#FBF7EE', ink: '#23306b', second: '#0078BF', accent: '#FF48B0', soft: '#FFEB6E', width: 6, hand: false,
       card: 'flatcard', bgKind: 'riso', overlay: 'halftone', track: 'rgba(0,120,191,.18)', title: '#0078BF', subBg: '#0078BF', subFg: '#FBF7EE' },
-    // Tranh khắc trên giấy cổ (lemo-opuscar/styles/engraving): giấy #f1e8d2, khung bản in #e8ddc2, mực nâu đen, tô bằng nét gạch
-    engraving: { water: '#4a8db8', dirty: '#8a6a3a', bg: '#f1e8d2', paper: '#e8ddc2', ink: '#2b1d12', second: '#6e4423', accent: '#a8322a', soft: '#dccaa0', width: 4, hand: true, hatch: true,
+    // Tranh khắc trên giấy cổ (lemo-opuscar/styles/engraving): giấy #f1e8d2, khung bản in #e8ddc2, mực nâu đen, tô khối có sáng tối
+    engraving: { water: '#4a8db8', dirty: '#8a6a3a', bg: '#f1e8d2', paper: '#e8ddc2', ink: '#2b1d12', second: '#6e4423', accent: '#a8322a', soft: '#dccaa0', width: 4, hand: true, solid: true, burin: true,
       card: 'plate', bgKind: 'paper', overlay: 'paper', track: 'rgba(43,29,18,.14)', title: '#2b1d12', subBg: 'rgba(43,29,18,.88)', subFg: '#f1e8d2',
       safetyBg: 'rgba(168,50,42,.14)', safetyFg: '#7a1f18' },
   };
@@ -51,7 +51,7 @@
     const S = STYLES[style] || STYLES.flat;
     opt = opt || {};
     const K = {
-      ctx, style, W: opt.W || 900, H: opt.H || 560, u: 0, d: 1,
+      ctx, style, W: opt.W || 900, H: opt.H || 560, CY: opt.cy || (opt.H || 560) / 2, u: 0, d: 1,   // CY: tâm máy quay theo chiều dọc
       bg: S.paper, ink: S.ink, second: S.second, accent: S.accent, soft: S.soft,
       water: S.water || S.second, dirty: S.dirty || '#8a6a3a',   // nước sạch (xanh trong) và nước bẩn, nước thải (nâu đục)
       clamp, lerp, seg, eo, eio, ss, back, hash, vnoise, TAU,
@@ -84,6 +84,43 @@
       for (let x = x0 - h; x < x1; x += step) { const j = (hash(x * .37 + seed) - .5) * 2; ctx.moveTo(x + j, y1); ctx.lineTo(x + h + j, y0); }
       ctx.stroke(); ctx.restore();
     }
+    // tạo khối: ánh sáng từ trên bên trái, sáng dần ở góc đó, tối ở góc đối diện, viền tối trong và bóng đổ phía sau
+    const draw = (pts, dx = 0, dy = 0) => { pts.forEach(([x, y], i) => (i ? ctx.lineTo(x + dx, y + dy) : ctx.moveTo(x + dx, y + dy))); ctx.closePath(); };
+    function box(pts) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, m: Math.min(x1 - x0, y1 - y0) };
+    }
+    const opaque = (f) => typeof f === 'string' && !/^rgba|^hsla/.test(f);
+    function castShadow(pts, b) {
+      const d = Math.min(12 / zoom, b.m * .09);
+      ctx.save(); ctx.fillStyle = 'rgba(24,14,8,.2)'; ctx.beginPath(); draw(pts, d * .8, d); ctx.fill(); ctx.restore();
+    }
+    // nét dao khắc: chỉ ở phía khuất sáng, uốn theo khối, càng vào tối nét càng to
+    function burin(b, round) {
+      const gap = 8.5 / zoom; ctx.strokeStyle = K.ink; ctx.lineCap = 'butt';
+      if (round) {
+        const R = Math.max(b.w, b.h) / 2, cx = b.x0 + b.w / 2 - R * .38, cy = b.y0 + b.h / 2 - R * .42, r0 = R * 1.02, r1 = R * 1.62;
+        for (let q = r0; q < r1; q += gap) { const t = (q - r0) / (r1 - r0); ctx.globalAlpha = .3 + .45 * t; ctx.lineWidth = (1 + 2.6 * t) / zoom; ctx.beginPath(); ctx.arc(cx, cy, q, -.75, 2.4); ctx.stroke(); }
+      } else {
+        const gx = b.w * .9, gy = Math.min(b.h, b.w * 1.6) * .9, L = Math.hypot(gx, gy), ux = gx / L, uy = gy / L, far = b.w * ux + b.h * uy, from = L * .62, E = b.w + b.h;
+        for (let q = from; q < far; q += gap) { const t = Math.min(1, (q - from) / (L * .6)); ctx.globalAlpha = .22 + .4 * t; ctx.lineWidth = (.9 + 2.1 * t) / zoom;
+          const x = b.x0 + ux * q, y = b.y0 + uy * q; ctx.beginPath(); ctx.moveTo(x - uy * E, y + ux * E); ctx.lineTo(x + uy * E, y - ux * E); ctx.stroke(); }
+      }
+    }
+    function volume(pts, b, round) {
+      ctx.save(); ctx.beginPath(); draw(pts); ctx.clip();
+      let g;
+      if (round) { const R = Math.max(b.w, b.h) / 2, cx = b.x0 + b.w / 2, cy = b.y0 + b.h / 2; g = ctx.createRadialGradient(cx - R * .38, cy - R * .42, R * .05, cx - R * .1, cy - R * .1, R * 1.2); }
+      else g = ctx.createLinearGradient(b.x0, b.y0, b.x0 + b.w * .9, b.y0 + Math.min(b.h, b.w * 1.6) * .9);
+      g.addColorStop(0, 'rgba(255,246,222,.42)'); g.addColorStop(.42, 'rgba(255,246,222,.04)');
+      g.addColorStop(.6, 'rgba(38,18,30,.03)'); g.addColorStop(1, 'rgba(38,18,30,.4)');
+      ctx.fillStyle = g; ctx.fillRect(b.x0 - 9, b.y0 - 9, b.w + 18, b.h + 18);
+      const d = Math.min(26 / zoom, b.m * .1);          // viền tối phía khuất sáng
+      ctx.fillStyle = 'rgba(38,18,30,.17)'; ctx.beginPath(); ctx.rect(b.x0 - 99, b.y0 - 99, b.w + 198, b.h + 198); draw(pts, -d, -d * .8); ctx.fill('evenodd');
+      if (S.burin && b.m * zoom > 44) { const ga = ctx.globalAlpha; burin(b, round); ctx.globalAlpha = ga; }
+      ctx.restore();
+    }
     function dense(pts, closed) {
       const P = closed ? pts.concat([pts[0]]) : pts, out = [];
       for (let i = 0; i < P.length - 1; i++) {
@@ -115,14 +152,17 @@
       const lim = cum[cum.length - 1] * prog, seed = o.seed !== undefined ? o.seed : pts[0][0] * .013 + pts[0][1] * .007;
       ctx.save();
       ctx.globalAlpha *= o.alpha === undefined ? 1 : o.alpha;
+      const b = S.solid && o.fill && pts.length > 8 ? box(pts) : null, solid = b && opaque(o.fill) && b.m * zoom > 22;
+      if (solid && prog >= 1 && b.m * zoom > 60) castShadow(pts, b);
       if (o.fill && (prog >= 1 || !hand)) {
         ctx.save();
-        ctx.globalAlpha *= hand ? .9 : prog;
+        ctx.globalAlpha *= S.solid ? 1 : hand ? .9 : prog;
         ctx.fillStyle = o.fill;
         ctx.beginPath();
         pts.forEach(([x, y], i) => { const [a, b] = wob(x, y, i, seed); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); });
         ctx.closePath(); ctx.fill(); ctx.restore();
         if (S.hatch && pts.length > 8) hatchFill(pts, seed);
+        if (solid) volume(pts, b, o.round);
       }
       if (o.stroke !== false) {
         setStroke(o);
@@ -150,18 +190,39 @@
     }
 
     // ——— hình cơ bản (mọi hàm nhận o: {color, width, fill, progress, alpha}) ———
-    K.line = (pts, o = {}) => trace(dense(pts, false), o, false);
+    K.line = (pts, o = {}) => {
+      const P = dense(pts, false), w = o.width || 0, tube = S.solid && w * zoom >= 18 && o.color && o.color !== K.ink && opaque(o.color);
+      if (!tube) return trace(P, o, false);
+      const n = P.length - 1, a = Math.atan2(P[n][1] - P[0][1], P[n][0] - P[0][0]);
+      let nx = -Math.sin(a), ny = Math.cos(a); if (nx + ny * 1.2 > 0) { nx = -nx; ny = -ny; }   // pháp tuyến hướng về phía sáng
+      const at = (k) => P.map(([x, y]) => [x + nx * w * k, y + ny * w * k]), seed = o.seed !== undefined ? o.seed : P[0][0] * .013 + P[0][1] * .007;
+      const al = o.alpha === undefined ? 1 : o.alpha;
+      trace(P, { ...o, seed, color: K.ink, width: w + S.width * 2 / zoom }, false);
+      trace(P, { ...o, seed }, false);
+      for (const [k, t, c] of [[-.2, .6, 'rgba(38,18,30,.1)'], [-.3, .4, 'rgba(38,18,30,.13)'], [-.38, .24, 'rgba(38,18,30,.14)'],
+        [.14, .56, 'rgba(255,246,222,.08)'], [.19, .36, 'rgba(255,246,222,.09)'], [.22, .18, 'rgba(255,246,222,.1)']])
+        trace(at(k), { ...o, seed, color: c, width: w * t, alpha: al }, false);
+      if (S.burin && (o.progress === undefined || o.progress >= 1)) {          // vạch ngang ngắn phía tối của tay, chân, cột
+        ctx.save(); ctx.globalAlpha *= al * .5; ctx.strokeStyle = K.ink; ctx.lineWidth = 1.7 / zoom; ctx.beginPath();
+        let run = 0; const gap = 8.5 / zoom;
+        for (let i = 1; i < n; i++) {
+          run += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (run < gap) continue; run = 0;
+          const [x, y] = P[i]; ctx.moveTo(x - nx * w * .5, y - ny * w * .5); ctx.lineTo(x - nx * w * .12, y - ny * w * .12);
+        }
+        ctx.stroke(); ctx.restore();
+      }
+    };
     K.shape = (pts, o = {}) => trace(dense(pts, true), o, true);
     K.rect = (x, y, w, h, o = {}) => K.shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], o);
     K.circle = (x, y, r, o = {}) => {
       const n = Math.max(24, Math.ceil(r / 2)), a0 = -2.2, over = hand ? .06 : 0, pts = [];
       for (let i = 0; i <= n; i++) { const a = a0 + (TAU * (1 + over)) * i / n; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); }
-      trace(pts, o, true);
+      trace(pts, { ...o, round: true }, true);
     };
     K.ellipse = (x, y, rx, ry, o = {}) => {
       const pts = [];
       for (let i = 0; i <= 48; i++) { const a = -2.2 + TAU * i / 48; pts.push([x + Math.cos(a) * rx, y + Math.sin(a) * ry]); }
-      trace(pts, o, true);
+      trace(pts, { ...o, round: true }, true);
     };
     K.curve = (x1, y1, cx, cy, x2, y2, o = {}) => {
       const pts = [];
@@ -243,7 +304,7 @@
     // K.cam([[giây, x, y, zoom], …]): vị trí máy quay lúc này; (x, y) là điểm của thế giới nằm giữa ô hình, zoom 1 = thấy W×H.
     // Giữa hai mốc: chuyển động mượt (eio), zoom đổi theo tỉ lệ nên phóng to nhìn đều tay.
     K.cam = (keys) => {
-      if (!keys || !keys.length) return { x: K.W / 2, y: K.H / 2, z: 1 };
+      if (!keys || !keys.length) return { x: K.W / 2, y: K.CY, z: 1 };
       let a = keys[0], b = keys[0];                         // trước mốc đầu: đứng ở mốc đầu; sau mốc cuối: đứng ở mốc cuối
       for (let i = 0; i < keys.length; i++) if (keys[i][0] <= K.u) { a = keys[i]; b = keys[i + 1] || keys[i]; }
       const t = b === a ? 0 : eio(clamp((K.u - a[0]) / Math.max(.01, b[0] - a[0])));
@@ -252,25 +313,34 @@
     // K.view(cam, () => {…}): vẽ thế giới qua máy quay. Bên trong, nét mặc định và độ rung tay giữ cỡ trên màn hình;
     // o.width truyền vào tính theo đơn vị thế giới (vật to ra khi phóng, như ống nước, bức tường).
     K.view = (cam, fn) => {
-      ctx.save(); ctx.translate(K.W / 2, K.H / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
+      ctx.save(); ctx.translate(K.W / 2, K.CY); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
       const old = zoom; zoom = cam.z;
       try { fn(cam.z); } finally { zoom = old; ctx.restore(); }
     };
     // K.at(cam, x, y): điểm thế giới (x, y) nằm ở đâu trên ô hình; dùng để đặt nhãn chữ cỡ cố định ngoài K.view.
-    K.at = (cam, x, y) => [(x - cam.x) * cam.z + K.W / 2, (y - cam.y) * cam.z + K.H / 2];
+    K.at = (cam, x, y) => [(x - cam.x) * cam.z + K.W / 2, (y - cam.y) * cam.z + K.CY];
     // K.label(chữ, x, y, {alpha, size}): nhãn có nền giấy, tự né mép ô hình.
     K.label = (str, x, y, o = {}) => {
       const a = o.alpha === undefined ? 1 : o.alpha;
       if (a <= 0) return;
       ctx.save(); ctx.globalAlpha *= Math.min(1, a);
-      ctx.font = `700 ${o.size || 34}px ${K.font}`;
-      const w = ctx.measureText(String(str)).width + 28, h = (o.size || 34) * 1.3;
-      x = clamp(x, w / 2 + 30, K.W - 30 - w / 2); y = clamp(y, h / 2 + 30, K.H - 30 - h / 2);
+      const fs = opt.safe ? Math.max(44, o.size || 0) : o.size || 34;      // khung kín xem trên điện thoại: nhãn không nhỏ hơn 44
+      ctx.font = `700 ${fs}px ${K.font}`;
+      const w = ctx.measureText(String(str)).width + 28, h = fs * 1.3;
+      x = clamp(x, w / 2 + 30, K.W - 30 - w / 2); y = opt.safe ? clamp(y, opt.safe[0] + h / 2, opt.safe[1] - h / 2) : clamp(y, h / 2 + 30, K.H - 30 - h / 2);
       ctx.fillStyle = K.bg; ctx.globalAlpha *= .9; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.globalAlpha /= .9;
       ctx.strokeStyle = K.ink; ctx.lineWidth = 2; ctx.strokeRect(x - w / 2, y - h / 2, w, h);
       ctx.fillStyle = K.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(str), x, y + 1);
       ctx.restore();
     };
+    // K.sky(trên, dưới): tô kín cả khung (trời, tường, nền xa) bằng màu chuyển dọc. Gọi đầu tiên, NGOÀI K.view.
+    K.sky = (top, bottom) => {
+      const g = ctx.createLinearGradient(0, 0, 0, K.H);
+      g.addColorStop(0, top); g.addColorStop(1, bottom || top);
+      ctx.save(); ctx.fillStyle = g; ctx.fillRect(0, 0, K.W, K.H); ctx.restore();
+    };
+    // K.slab(x, y, w, h, màu): mảng màu phẳng lớn (đất, nước, sàn), không viền, không gạch chéo; dùng trong K.view.
+    K.slab = (x, y, w, h, color) => { ctx.save(); ctx.fillStyle = color; ctx.fillRect(x, y, w, h); ctx.restore(); };
     return K;
   }
 
