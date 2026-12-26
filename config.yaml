@@ -34,6 +34,7 @@ render:
   fps: 30
   layout: full                # full = hình phủ kín khung dọc (từ 25/12/2026) | box = ô 900×560 kiểu cũ
   self_review: true           # Claude xem lại khung hình đã vẽ và tự sửa trước khi dựng
+  draw_parallel: 3            # số tập Claude vẽ hình cùng lúc; giọng đọc và dựng video luôn từng tập một
   illustration_model: opus    # model Claude vẽ hình minh họa cho lemo_*
 
 review:

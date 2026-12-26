@@ -31,6 +31,7 @@ mục "Đang áp dụng" bên dưới được chèn thẳng vào prompt viết 
 - Nhịp đọc: mỗi câu đọc riêng, nghỉ sau "." 0,55s · "?" 0,65s · "…" 0,8s. Kịch bản viết câu ngắn (≤ 14 chữ) và dùng "…" ngay trước đáp án hoặc điểm quan trọng (3–5 chỗ mỗi video).
 - Chuỗi nhiều tập: tập A hẹn tập B ở cảnh cuối (trường `next`) thì B đăng ngay sau A, cùng playlist.
 - Kiểu hình `lemo_engraving`: có khối sáng tối, nét khắc chỉ ở phía tối, màu tươi; nhân vật có da thịt và mặc quần áo (`kit.js`, `prompt.md` trong `modules/render/lemo_page/`).
+- Vẽ hình là khâu riêng: `render.draw_parallel` tập vẽ cùng lúc (mặc định 3, trong `config.yaml`); giọng đọc và dựng video chạy từng tập một.
 
 ## Làm lại video
 - `uv run python tools/redo.py <số tập…>` xem danh sách, thêm `--go` để làm thật; `--look` chỉ dựng lại hình, giữ kịch bản và giọng. App phải đang mở.

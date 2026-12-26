@@ -20,7 +20,7 @@ from modules.publish import redo
 log = logging.getLogger("todo")
 FILE = config.ROOT / "VIEC-DO.md"
 ITEM = re.compile(r"^- \[([ xX-])\] (làm lại|đăng) tập (\d+)\b(.*)$")
-NEXT = {"redo_look": "render", "redo": "script", "script": "voice", "voice": "render", "render": "post_draft"}
+NEXT = {"redo_look": "render", "redo": "script", "script": "voice", "voice": "render", "draw": "render", "render": "post_draft"}
 HEAD = """# Việc dở
 
 App đọc file này mỗi lần khởi động và làm nốt mục `[ ]` ở phần đầu; xong tự đánh `[x]`. Muốn bỏ một mục: đổi thành `[-]`.
@@ -74,7 +74,7 @@ def _resume_redo(eid: int) -> str:
             return ""                       # đang chờ duyệt: cửa duyệt tự lo hoặc chờ bạn
         kind = NEXT.get(last.kind, "script")
     else:
-        kind = last.kind if last.kind in ("redo", "redo_look", *NEXT.values()) else "script"
+        kind = last.kind if last.kind in ("redo", "redo_look", "draw", *NEXT.values()) else "script"
     jobs.enqueue(kind, eid)
     return kind
 

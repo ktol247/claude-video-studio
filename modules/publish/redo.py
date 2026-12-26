@@ -64,7 +64,7 @@ def _backup(ep: Episode) -> str:
         if (folder / name).exists():
             shutil.copy2(folder / name, dest / name)
     if (folder / "renders").exists():
-        shutil.copytree(folder / "renders", dest / "renders", ignore=shutil.ignore_patterns("page", "picture.mp4", "mix.wav"))
+        shutil.copytree(folder / "renders", dest / "renders", ignore=shutil.ignore_patterns("page", "page-ve", "picture.mp4", "mix.wav"))
     moved = dest.relative_to(config.EPISODES).as_posix()
     with session() as s:      # bản dựng cũ trỏ vào bản sao lưu: bản mới ghi đè renders/ không làm mất nó
         for a in s.exec(select(Asset).where(Asset.episode_id == ep.id)):

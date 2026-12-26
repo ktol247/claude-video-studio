@@ -4,6 +4,7 @@ Các bước:
   1. Chép trang dựng (modules/render/lemo_page) vào renders/<id>/page/, ghi content.json (cảnh, mốc thời gian, phụ đề).
   2. Hình minh họa: Claude viết code vẽ cho từng cảnh theo bộ công cụ K (kit.js), kiểm tra bằng validate.mjs,
      sửa một lần nếu lỗi. Code được lưu theo nội dung kịch bản, nên đổi phong cách thì dùng lại, không gọi Claude nữa.
+     Khâu này là việc 'draw' riêng, nhiều tập vẽ cùng lúc (draw()); kết quả để ở illustrations/scenes-<khóa>.dung.js cho khâu dựng.
   3. lemo-opuscar chụp từng khung hình thành video (video.mjs), ảnh storyboard (still.mjs).
   4. Nhạc nền tạo bằng code (repo-shorts/tools/music.py), trộn dưới giọng đọc, rồi mux.sh chuẩn −14 LUFS.
 """
@@ -13,6 +14,7 @@ import os
 import re
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 
 from jinja2 import Template
@@ -40,6 +42,7 @@ def _ensure_sh() -> None:
 
 
 _ensure_sh()
+_SHOTS = threading.Lock()       # nhiều tập vẽ cùng lúc: mỗi lần chỉ một tập mở trình duyệt chụp khung hình để soát
 BOX_W, BOX_H = 1080, 1920      # bố cục 'full': hình phủ kín khung dọc (render.layout trong config.yaml)
 
 
@@ -83,33 +86,61 @@ class LemoRenderer:
         return True, ""
 
     # ——— 1. trang dựng + dữ liệu ———
-    def build_page(self, inp: RenderInput) -> tuple[Path, dict]:
-        page = inp.out_dir / "page"
+    def build_page(self, inp: RenderInput, name: str = "page") -> tuple[Path, dict]:
+        page = inp.out_dir / name
         if page.exists():
             shutil.rmtree(page)
         shutil.copytree(PAGE, page, ignore=shutil.ignore_patterns("prompt.md", "validate.mjs"))
+        content = self._content(inp)
+        (page / "content.json").write_text(json.dumps(content, ensure_ascii=False, indent=1), encoding="utf-8")
+        return page, content
+
+    def _content(self, inp: RenderInput) -> dict:
         scenes = []
         for i, sc in enumerate(inp.scenes):
             t0 = 0.0 if i == 0 else sc.start
             t1 = inp.scenes[i + 1].start if i + 1 < len(inp.scenes) else inp.duration
             scenes.append({"id": sc.id, "t0": round(t0, 3), "t1": round(t1, 3), "voice": sc.voice,
                            "screen": sc.screen, "visual": sc.visual})
-        content = {
+        return {
             "W": inp.width, "H": inp.height, "dur": round(inp.duration, 3), "style": self.style,
             "title": inp.title, "safety": inp.safety, "trial": inp.trial, "channel": inp.channel,
             "layout": config.get("render.layout", "full"), "seed": inp.episode_id * 7919 + 13, "scenes": scenes, "cues": subtitle_cues(inp.scenes, words=inp.words), "words": inp.words,
         }
-        (page / "content.json").write_text(json.dumps(content, ensure_ascii=False, indent=1), encoding="utf-8")
-        return page, content
 
     # ——— 2. hình minh họa (dùng chung cho mọi phong cách) ———
-    def illustrations(self, inp: RenderInput, page: Path, content: dict, progress: Progress) -> str:
+    def _cache(self, inp: RenderInput, content: dict) -> tuple[Path, str]:
+        """Thư mục hình đã vẽ của tập và khóa theo nội dung kịch bản + nhịp đọc."""
         key = hashlib.sha1(json.dumps([[s["id"], s["voice"], s["visual"], round(s["t1"] - s["t0"], 1)]
                                        for s in content["scenes"]], ensure_ascii=False).encode()).hexdigest()[:12]
         if content["layout"] == "full":
             key = "full-" + key          # hình vẽ cho khung kín không dùng lẫn với hình của ô 900×560 cũ
         cache = inp.out_dir.parent.parent / "illustrations"
         cache.mkdir(exist_ok=True)
+        return cache, key
+
+    def _drawn(self, inp: RenderInput, content: dict) -> Path:
+        cache, key = self._cache(inp, content)
+        return cache / f"scenes-{key}.dung.js"
+
+    def needs_drawing(self, inp: RenderInput) -> bool:
+        """Chưa có hình cho kịch bản này: phải qua khâu vẽ trước khi dựng."""
+        content = self._content(inp)
+        cache, key = self._cache(inp, content)
+        return not (cache / f"scenes-{key}.js").exists() and not self._drawn(inp, content).exists()
+
+    def draw(self, inp: RenderInput, progress: Progress) -> str:
+        """Khâu vẽ hình, chạy riêng trong trang tạm (không đụng trang của khâu dựng)."""
+        page, content = self.build_page(inp, "page-ve")
+        note = self.illustrations(inp, page, content, progress)
+        out = self._drawn(inp, content)
+        out.with_suffix(".txt").write_text(note, encoding="utf-8")
+        shutil.copy2(page / "scenes.js", out)
+        shutil.rmtree(page, ignore_errors=True)
+        return note
+
+    def illustrations(self, inp: RenderInput, page: Path, content: dict, progress: Progress) -> str:
+        cache, key = self._cache(inp, content)
         cached, draft = cache / f"scenes-{key}.js", cache / f"scenes-{key}.nhap.js"
         if cached.exists():
             shutil.copy2(cached, page / "scenes.js")
@@ -168,8 +199,9 @@ class LemoRenderer:
         shutil.rmtree(shots, ignore_errors=True)
         shots.mkdir()
         times = [f"{s['t0'] + (s['t1'] - s['t0']) * f:.2f}" for s in content["scenes"] for f in (.02, .4, .85)]
-        run(["node", "core/render/still.mjs", page.as_posix(), *times, "--size", f"{inp.width}x{inp.height}",
-             "--out", shots.as_posix(), "--prefix", "t_"], cwd=lib(), timeout=900)
+        with _SHOTS:
+            run(["node", "core/render/still.mjs", page.as_posix(), *times, "--size", f"{inp.width}x{inp.height}",
+                 "--out", shots.as_posix(), "--prefix", "t_"], cwd=lib(), timeout=900)
         files = sorted(shots.glob("t_*.jpg"), key=lambda p: float(p.stem[2:]))
         sheets = []
         for n in range(0, len(files), 12):          # mỗi tấm 4 cảnh × 3 thời điểm
@@ -256,7 +288,12 @@ class LemoRenderer:
     def render(self, inp: RenderInput, progress: Progress) -> RenderOutput:
         progress(3, "Chuẩn bị trang dựng")
         page, content = self.build_page(inp)
-        note = self.illustrations(inp, page, content, progress)
+        drawn = self._drawn(inp, content)
+        if drawn.exists():           # khâu vẽ vừa làm xong
+            shutil.copy2(drawn, page / "scenes.js")
+            note = drawn.with_suffix(".txt").read_text(encoding="utf-8")
+        else:
+            note = self.illustrations(inp, page, content, progress)
         progress(30, "Vẽ storyboard")
         board = self.storyboard(inp, page, content)
         picture = self.picture(inp, page, progress)
@@ -268,4 +305,6 @@ class LemoRenderer:
         thumb = inp.out_dir / "thumb.jpg"
         if board:
             shutil.copy2(board[0], thumb)
+        for f in (drawn, drawn.with_suffix(".txt")):      # chỉ dùng một lần: tự soát chưa xong thì lần dựng sau vẽ, soát lại
+            f.unlink(missing_ok=True)
         return RenderOutput(video=video, thumb=thumb if thumb.exists() else None, notes=note)

@@ -1,4 +1,9 @@
-"""Hàng đợi việc chạy nền (đợt 1: một luồng trong cùng tiến trình, lưu trạng thái trong SQLite).
+"""Hàng đợi việc chạy nền (các luồng trong cùng tiến trình, lưu trạng thái trong SQLite).
+
+Ba làn chạy độc lập:
+  main    một luồng: viết kịch bản, đọc giọng, dựng video, soạn bài (dựng một tập đã dùng gần hết CPU)
+  draw    render.draw_parallel luồng: Claude vẽ hình minh họa (20–25 phút mỗi tập, gần như chỉ chờ Claude)
+  upload  một luồng: tải lên YouTube
 
 Module đăng ký việc bằng @handler('ten_viec'). Hàm nhận (job_id, episode_id, progress) và trả về khi xong;
 ném lỗi thì việc và tập chuyển sang trạng thái lỗi, xem được trong app.
@@ -11,12 +16,15 @@ from typing import Callable
 
 from sqlmodel import select
 
+from core import config
 from core.db import session
 from core.models import Episode, Job, now
 
 log = logging.getLogger("jobs")
 HANDLERS: dict[str, Callable] = {}
 _wake = threading.Event()
+_pick = threading.Lock()          # nhiều luồng cùng lấy việc: không để hai luồng nhận một việc
+LANES = {"post_upload": "upload", "draw": "draw"}      # việc không có ở đây thuộc làn main
 
 
 def handler(kind: str):
@@ -58,18 +66,27 @@ def latest_for(episode_id: int) -> Job | None:
         return s.exec(select(Job).where(Job.episode_id == episode_id).order_by(Job.id.desc())).first()
 
 
-def _next(uploads: bool = False) -> Job | None:
-    """Việc kế tiếp. Tải lên có luồng riêng (uploads=True) để không phải chờ một tập đang vẽ, dựng hàng chục phút."""
-    with session() as s:
-        # Soạn bài chạy trước: nhanh, có hạn giờ lên sóng, không nên chờ sau hàng chục việc dựng video.
-        job = s.exec(select(Job).where(Job.status == "queued",
-                                          (Job.kind == "post_upload") if uploads else (Job.kind != "post_upload"))
-                     # 'redo' (làm lại tập) chạy sau cùng: xong hẳn một tập rồi mới mở tập kế tiếp.
-                     .order_by((Job.kind != "post_draft"), (Job.kind == "redo"), Job.id)).first()
+def draw_workers() -> int:
+    return max(1, int(config.get("render.draw_parallel", 3)))
+
+
+def _next(lane: str = "main") -> Job | None:
+    """Việc kế tiếp của một làn."""
+    with _pick, session() as s:
+        active = list(s.exec(select(Job).where(Job.status.in_(["queued", "running"]))))
+        # một tập không bị hai làn cùng đụng vào (vd. sao lưu để làm lại trong lúc đang vẽ); tải lên thì độc lập
+        busy = {j.episode_id for j in active if j.status == "running" and j.episode_id and j.kind != "post_upload"}
+        mine = [j for j in active if j.status == "queued" and LANES.get(j.kind, "main") == lane
+                and (lane == "upload" or j.episode_id not in busy)]
+        if sum(j.kind == "draw" for j in active) >= draw_workers():
+            mine = [j for j in mine if j.kind != "redo"]       # đã đủ tập đang vẽ: chưa mở thêm tập làm lại
+        # Soạn bài chạy trước (nhanh, có hạn giờ lên sóng); 'redo' chạy sau cùng: làm nốt tập đang dở rồi mới mở tập mới.
+        job = min(mine, key=lambda j: (j.kind != "post_draft", j.kind == "redo", j.id), default=None)
         if job:
             job.status = "running"
             s.add(job)
             s.commit()
+            s.refresh(job)
         return job
 
 
@@ -101,9 +118,9 @@ def _run(job: Job) -> None:
         s.commit()
 
 
-def _loop(uploads: bool = False) -> None:
+def _loop(lane: str = "main") -> None:
     while True:
-        job = _next(uploads)
+        job = _next(lane)
         if job is None:
             _wake.wait(timeout=2)
             _wake.clear()
@@ -119,5 +136,6 @@ def start_worker() -> None:
             job.status = "queued"
             s.add(job)
         s.commit()
-    threading.Thread(target=_loop, name="worker", daemon=True).start()
-    threading.Thread(target=_loop, args=(True,), name="uploader", daemon=True).start()
+    lanes = ["main", "upload"] + ["draw"] * draw_workers()
+    for i, lane in enumerate(lanes):
+        threading.Thread(target=_loop, args=(lane,), name=f"{lane}-{i}", daemon=True).start()

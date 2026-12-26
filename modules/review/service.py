@@ -172,8 +172,8 @@ def _auto_video(episode_id, **_):
     approve_video(episode_id)
 
 
-RETRY_KINDS = ("script", "voice", "render")
-RETRY_MAX = {"script": 3, "voice": 6, "render": 3}   # số lần lỗi tối đa của mỗi bước trước khi bỏ cuộc (edge-tts hay bị chặn tạm)
+RETRY_KINDS = ("script", "voice", "draw", "render")
+RETRY_MAX = {"script": 3, "voice": 6, "draw": 6, "render": 3}   # số lần lỗi tối đa của mỗi bước trước khi bỏ cuộc (edge-tts hay bị chặn tạm)
 RETRY_AFTER = timedelta(minutes=10)
 
 

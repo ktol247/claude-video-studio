@@ -64,6 +64,10 @@ def render(job_id, episode_id, progress):
     if not ok:
         raise RuntimeError(f"{renderer.name} chưa dùng được: {why}")
     inp = build_input(ep, renderer.id)
+    if getattr(renderer, "needs_drawing", None) and renderer.needs_drawing(inp):
+        jobs.enqueue("draw", ep.id)          # vẽ ở làn riêng, nhiều tập cùng lúc; vẽ xong tự quay lại đây để dựng
+        progress(100, "Đã chuyển sang khâu vẽ hình")
+        return
     progress(2, f"{renderer.name} bắt đầu dựng")
     out = renderer.render(inp, progress)
     if not out.video.exists():
@@ -91,6 +95,17 @@ def render(job_id, episode_id, progress):
         s.commit()
     progress(100, f"Xong: {inp.duration:.1f} giây")
     events.emit("video.ready", ep.id, renderer=renderer.id)
+
+
+@jobs.handler("draw")
+def draw(job_id, episode_id, progress):
+    """Khâu vẽ hình độc lập: Claude vẽ và tự soát, xong thì xếp việc dựng video."""
+    with session() as s:
+        ep = s.get(Episode, episode_id)
+    renderer = registry.for_episode("render", ep)
+    if getattr(renderer, "draw", None):      # vừa đổi sang công cụ không có khâu vẽ: dựng luôn
+        progress(100, renderer.draw(build_input(ep, renderer.id), progress))
+    jobs.enqueue("render", episode_id)
 
 
 def latest(episode_id: int, kind: str) -> Asset | None:
