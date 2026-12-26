@@ -61,6 +61,10 @@ def write_script(job_id, episode_id, progress):
         s.add(ep)
         s.commit()
     prev, upcoming, following = _series_context(ep, idea)
+    if ep.choices.get("redo"):           # làm lại tập cũ: chỉ được hẹn tập liền sau trong nhóm, và chỉ khi nối tiếp trực tiếp
+        from modules.publish.redo import following_idea
+        nxt = following_idea(ep)
+        upcoming, following = ([nxt] if nxt else []), ""
     writer = registry.for_episode("script", ep)
     progress(10, f"{writer.name} đang viết…")
     style = ((config.get("script.ideas") or {}).get(idea.id)          # một ý tưởng làm theo khuôn riêng

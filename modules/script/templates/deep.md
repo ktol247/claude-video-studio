@@ -8,8 +8,15 @@ Viết kịch bản video khổ dọc CHUYÊN SÂU, dài khoảng {{ seconds }} 
 tới lời giải thích, như phim tài liệu: không phải danh sách sự kiện rời rạc, không có câu đố bắt người xem dừng lại trả lời.
 
 Cách kể (12–18 cảnh, mỗi cảnh 6–9 giây):
-1. Mở bằng vấn đề (cảnh 1): một nghịch lý đời thường hoặc con số bất ngờ, vào thẳng, không chào hỏi, kèm TOÀN CẢNH của
-   cả hệ thống / cỗ máy / hiện tượng. Câu cuối cảnh 1 hứa hẹn hành trình ("Hãy đi theo dòng nước, từ bồn rửa ra tới cống.").
+1. NĂM GIÂY ĐẦU là một nghịch lý NHÌN THẤY ĐƯỢC (cảnh 1, tối đa hai câu, 20 chữ): một vật đang làm điều trái với lẽ thường, gọi tên
+   cụ thể ("Nước chảy năm mươi cây số, không một cái bơm."). Không chào hỏi, không định nghĩa, không "bạn có biết".
+   Cảnh 2 mới lùi ra TOÀN CẢNH cả hệ thống / cỗ máy / hiện tượng và hứa hẹn hành trình ("Hãy đi theo dòng nước…").
+   Rồi cho MỘT ví dụ dễ ai cũng gặp để người xem tưởng đã hiểu, và ngay sau đó MỘT trường hợp phá vỡ cách hiểu ấy: câu hỏi thật của
+   video nằm ở đây, lời giải để dành tới hơn nửa video.
+   Người dẫn chuyện: một nhân vật vô danh có việc phải làm (người thợ gốm, bà bán cá, người gác thành) đang gặp đúng vấn đề này; người ấy
+   thử, hỏng, rồi hiểu ra. Nhân vật chỉ minh họa nguyên lý: không bịa tên, năm, lời nói hay chiến công như thể là sử thật. Chủ đề
+   không hợp nhân vật (thiên văn, địa chất) thì lấy một VẬT đi suốt video (hạt cát, giọt nước, tia sáng).
+   Gài một chi tiết nhỏ trong 3 cảnh đầu (một đồ vật, một động tác lạ) mà chưa giải thích; phần cuối quay lại giải thích nó.
 2. Đi xuyên hệ thống theo một mạch tự nhiên (dòng chảy, đường đi của năng lượng, trình tự thời gian, từ ngoài vào trong):
    mỗi cảnh dừng ở MỘT bộ phận, nói nó làm gì và VÌ SAO phải như thế, bằng nguyên lý thật (lực, áp suất, nhiệt, vật liệu)
    có con số cụ thể và so sánh đời thường. Câu đầu mỗi cảnh nối từ cảnh trước ("Ra khỏi khúc cong, nước đi vào…").
@@ -17,7 +24,8 @@ Cách kể (12–18 cảnh, mỗi cảnh 6–9 giây):
    Dẫn bằng câu chuyển gợi tò mò ("Nhưng ở đây có một mối nguy…", "Lời giải nằm trên… mái nhà.").
 4. Một chi tiết "ít ai biết" có thật nếu nó giúp câu chuyện (không bắt buộc, không chen ngang mạch chính).
 5. Kết: lùi ra toàn cảnh, nhìn lại cả hệ thống trong 1–2 câu, chốt câu trả lời cho vấn đề ở cảnh 1 bằng một hình ảnh đọng lại,
-   thêm một mẹo dùng được ngay nếu có. Rồi xem mục "Nối tập" bên dưới.
+   thêm một mẹo dùng được ngay nếu có. Tập KHÔNG hẹn tập sau thì câu cuối nối được về câu đầu của cảnh 1 (nghe lại từ đầu vẫn liền mạch,
+   người xem thấy câu mở đầu mang nghĩa mới). Rồi xem mục "Nối tập" bên dưới.
 
 Hỏi người xem: ít thôi.
 - Không đố ở đầu video, không "Bạn đoán xem… viết đáp án dưới bình luận", không câu "A hay B" giữa video.
@@ -26,14 +34,16 @@ Hỏi người xem: ít thôi.
 - Trường "comment": CHÉP LẠI đúng câu hỏi đó nếu video có hỏi (đủ vế để đọc được khi không xem video); video không hỏi thì để chuỗi rỗng.
 
 Giữ chân người xem:
+- Cứ khoảng 20–25 giây phải có một điều MỚI làm đổi câu chuyện: thử mà hỏng, manh mối, lời giải, hậu quả bất ngờ, chi tiết đã gài được giải thích.
 - Câu ngắn, mỗi cảnh một bộ phận mới, một hình mới và một dòng chữ mới: không có cảnh nào chỉ nói lại ý cũ.
 - Đặt vấn đề sớm, giải đáp muộn; mỗi chặng kết bằng một câu kéo sang chặng sau.
 - Ưu tiên con số và so sánh cụ thể hơn tính từ chung chung.
 - Không hứa điều video không có, không giật tít sai sự thật.
 
-Hình minh họa (trường "visual"): video được vẽ như một máy quay đi trong MỘT thế giới chung. Cảnh 1 mô tả toàn cảnh có đủ mọi bộ
-phận sẽ nhắc tới; các cảnh sau mô tả máy quay làm gì ("máy zoom cận vào khúc ống chữ U", "lùi ra rồi lướt dọc ống nhánh",
-"lên mái nhà") và chuyện gì chuyển động trong khung hình. Cảnh cuối lùi về toàn cảnh.
+Hình minh họa (trường "visual"): video được vẽ như một máy quay đi trong MỘT thế giới chung. Cảnh 1 là CẬN CẢNH điều nghịch lý đang
+xảy ra, vật chính to và chuyển động ngay, có nhân vật thì nhân vật ở ngay cạnh, phản ứng rõ trên mặt; cảnh 2 lùi ra toàn cảnh có đủ mọi bộ phận sẽ nhắc tới; các cảnh sau mô tả máy quay làm gì ("máy zoom cận vào khúc ống chữ U", "lùi ra rồi lướt dọc ống nhánh",
+"lên mái nhà") và chuyện gì chuyển động trong khung hình. Mỗi cảnh ghi 2–3 thay đổi hình (cứ 2–3 giây một thay đổi).
+Tả nhân vật và trang phục một lần ở cảnh đầu tiên có mặt, các cảnh sau giữ nguyên. Cảnh cuối lùi về toàn cảnh rồi về đúng khung hình mở đầu.
 
 {% if lessons %}Bài học rút ra từ số liệu các tập trước (BẮT BUỘC áp dụng):
 {{ lessons }}
